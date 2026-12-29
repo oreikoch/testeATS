@@ -53,6 +53,8 @@
       border: 1.5px dashed var(--border); border-radius: 14px; padding: 16px;
       background: #fafafa; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
+    .formats { display: inline-flex; gap: 6px; margin-top: 6px; }
+    .fmt { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e8e8ed; color: #1d1d1f; }
     .status-msg { font-size: 0.88rem; color: var(--muted); margin-top: 8px; min-height: 20px; }
     .status-msg.ok { color: var(--good); font-weight: 500; }
     .status-msg.err { color: var(--bad); font-weight: 500; }
@@ -126,10 +128,15 @@
 
         <div class="upload-box">
           <div>
-            <label for="fileInput" style="margin:0 0 4px;">Escolher arquivo (PDF, TXT ou MD)</label>
+            <label for="fileInput" style="margin:0 0 4px;">Escolher arquivo de currículo</label>
             <div style="font-size:0.84rem; color:var(--muted);">PDFs com texto selecionável são lidos página por página automaticamente.</div>
+            <div class="formats">
+              <span class="fmt">PDF</span>
+              <span class="fmt">TXT</span>
+              <span class="fmt">MD</span>
+            </div>
           </div>
-          <input type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain" />
+          <input type="file" id="fileInput" accept=".pdf,application/pdf,.txt,.md,text/plain,text/markdown" />
         </div>
         <div id="fileStatus" class="status-msg"></div>
 
@@ -249,7 +256,14 @@
       const file = e.target.files?.[0];
       if (!file) return;
 
-      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const nameLower = file.name.toLowerCase();
+      const isPdf = file.type === 'application/pdf' || nameLower.endsWith('.pdf');
+      const isText = file.type.startsWith('text/') || nameLower.endsWith('.txt') || nameLower.endsWith('.md');
+
+      if (!isPdf && !isText) {
+        setStatus('Formato não suportado. Envie um arquivo PDF, TXT ou MD.', 'err');
+        return;
+      }
 
       if (!isPdf) {
         cvText.value = await file.text();
@@ -284,4 +298,139 @@
       }
     });
 
-    document.getElement
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      cvText.value = `Ana Costa
+ana.costa@email.com | (11) 98888-7777 | Jundiaí - SP | linkedin.com/in/anacosta
+
+RESUMO
+Profissional de Marketing com 6 anos de experiência em campanhas digitais, branding e análise de dados.
+
+EXPERIÊNCIA
+Analista de Marketing Pleno — Empresa X (2022 - Atual)
+- Liderei campanhas de performance que aumentaram os leads qualificados em 35%.
+- Reduzi o custo por aquisição (CPA) em 18% otimizando anúncios no Meta Ads e Google Ads.
+
+FORMAÇÃO
+Bacharelado em Publicidade e Propaganda — Universidade Y (2018)
+
+HABILIDADES
+Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
+      document.getElementById('jobText').value = `Buscamos Analista de Marketing Sênior com experiência em campanhas digitais, SEO, Google Analytics, Meta Ads, CRM, gestão de projetos e foco em resultados e ROI.`;
+      setStatus('Exemplo carregado! Clique em "Fazer análise amigável".', 'ok');
+    });
+
+    const stopWords = new Set(['para','com','que','uma','por','dos','das','nas','nos','sobre','como','mais','menos','pelo','pela','seus','suas','isso','esta','este','essa','esse','ser','ter','foi','são','entre','até','sem','muito','pode','todo','toda','buscamos','experiência','conhecimento','vaga','requisitos','responsabilidades']);
+    const actionVerbs = ['liderei','aumentei','reduzi','criei','desenvolvi','gerenciei','otimizei','implementei','coordenei','estruturei','lancei','alcancei','melhorei','automatizei','managed','led','increased','reduced'];
+
+    let lastAnalysis = null;
+
+    document.getElementById('analyzeBtn').addEventListener('click', () => {
+      const cv = cvText.value.trim();
+      const job = document.getElementById('jobText').value.trim();
+      if (cv.length < 40) {
+        alert('Coloque um pouquinho mais de texto do seu currículo antes de analisar 😊');
+        return;
+      }
+      const lower = cv.toLowerCase();
+      const issues = [];
+
+      let estrutura = 0;
+      const hasEmail = /[\w.-]+@[\w.-]+\.\w+/.test(cv);
+      const hasPhone = /\d{4,5}[-\s]?\d{4}/.test(cv);
+      const hasExp = /experi[êe]ncia|profissional|hist[óo]rico/.test(lower);
+      const hasEdu = /forma[çc][ãa]o|educa[çc][ãa]o|gradua[çc][ãa]o/.test(lower);
+      const hasSkills = /habilidades|compet[êe]ncias|ferramentas|skills/.test(lower);
+      if (hasEmail) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Faltou um e-mail visível no topo — recruiters adoram atalho fácil.' });
+      if (hasPhone) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Vale incluir um telefone/WhatsApp para facilitar o contato.' });
+      if (hasExp) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Não achamos uma seção clara de "Experiência".' });
+      if (hasEdu) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Faltou destacar sua "Formação".' });
+      if (hasSkills) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Adicione uma seção de "Habilidades" ou "Ferramentas" para ajudar o filtro ATS.' });
+
+      const numbers = (cv.match(/\b\d+%|\bR\$\s?\d+|\b\d+\s?(anos|projetos|clientes|mil|k|%|leads|pessoas)\b/gi) || []).length;
+      const verbs = actionVerbs.filter(v => lower.includes(v)).length;
+      const resultados = Math.min(20, Math.min(10, numbers * 2.5) + Math.min(10, verbs * 2.5));
+      if (numbers < 2) issues.push({ lvl: 'warn', msg: 'Seus feitos merecem números! Inclua %, prazos, volumes ou economia gerada.' });
+      if (verbs < 2) issues.push({ lvl: 'warn', msg: 'Abra os tópicos com verbos de ação (ex.: Liderei, Aumentei, Reduzi, Estruturei).' });
+
+      let palavras = 14, foundKw = [], missingKw = [];
+      if (job.length > 20) {
+        const words = [...new Set((job.toLowerCase().match(/[a-záàâãéèêíïóôõöúçñ]{4,}/g) || []).filter(w => !stopWords.has(w)))].slice(0, 18);
+        foundKw = words.filter(w => lower.includes(w));
+        missingKw = words.filter(w => !lower.includes(w));
+        palavras = words.length ? Math.round((foundKw.length / words.length) * 20) : 14;
+        if (missingKw.length > 0) issues.push({ lvl: 'warn', msg: `Encontramos ${missingKw.length} termo(s) da vaga que ainda não aparecem no seu texto.` });
+      } else {
+        issues.push({ lvl: 'ok', msg: 'Dica extra: cole a vaga na etapa 1 para ver o match exato de palavras-chave.' });
+      }
+
+      const hasSummary = /resumo|objetivo|sobre mim|perfil/.test(lower);
+      const resumo = hasSummary ? (cv.length > 400 ? 20 : 14) : 6;
+      if (!hasSummary) issues.push({ lvl: 'warn', msg: 'Um resumo de 2–3 linhas no topo já ajuda muito a contextualizar seu perfil.' });
+
+      const wordCount = cv.split(/\s+/).length;
+      let formatacao = 12;
+      if (wordCount >= 180 && wordCount <= 900) formatacao = 20;
+      else if (wordCount < 180) { formatacao = 10; issues.push({ lvl: 'warn', msg: 'Está bem curtinho — conte mais sobre o impacto das suas entregas.' }); }
+      else { formatacao = 12; issues.push({ lvl: 'warn', msg: 'Texto bem longo; enxugar excessos deixa a leitura mais rápida.' }); }
+
+      const total = Math.round(estrutura + resultados + palavras + resumo + formatacao);
+      lastAnalysis = { total, cv, job, missingKw };
+
+      const circle = document.getElementById('scoreCircle');
+      circle.textContent = total;
+      circle.style.borderColor = total >= 75 ? 'var(--good)' : total >= 50 ? 'var(--warn)' : 'var(--bad)';
+      document.getElementById('scoreTitle').textContent =
+        total >= 75 ? 'Mandou muito bem! Currículo forte para ATS 🎉'
+        : total >= 50 ? 'Boa base — com uns ajustes finos ele voa 👍'
+        : 'Tem bastante espaço para melhorar, e isso é ótimo!';
+      document.getElementById('scoreSubtitle').textContent = `Nota geral em 5 critérios (${wordCount} palavras analisadas).`;
+
+      const criteria = [
+        ['Estrutura', estrutura],
+        ['Resultados', Math.round(resultados)],
+        ['Palavras-chave', palavras],
+        ['Resumo', resumo],
+        ['Formatação', formatacao]
+      ];
+      document.getElementById('criteriaBars').innerHTML = criteria.map(([name, val]) => `
+        <div class="bar-row">
+          <strong>${name}</strong>
+          <div class="bar-bg"><div class="bar-fill" style="width:${(val/20)*100}%; background:${val>=15?'var(--good)':val>=10?'var(--warn)':'var(--bad)'}"></div></div>
+          <span>${val}/20</span>
+        </div>
+      `).join('');
+
+      document.getElementById('keywordBox').innerHTML = job.length > 20
+        ? `<div><strong>Já estão no seu CV (${foundKw.length}):</strong><br>${foundKw.map(k => `<span class="pill hit">${k}</span>`).join('') || 'Nenhuma'}</div>
+           <div style="margin-top:12px;"><strong>Vale encaixar (${missingKw.length}):</strong><br>${missingKw.map(k => `<span class="pill miss">${k}</span>`).join('') || 'Nenhuma, você cobriu tudo!'}</div>`
+        : '<p class="sub" style="margin:0;">Nenhuma vaga foi colada na etapa 1.</p>';
+
+      if (issues.length === 0) issues.push({ lvl: 'ok', msg: 'Tudo redondinho por aqui! Seu currículo está bem estruturado.' });
+      document.getElementById('issuesBox').innerHTML = issues.map(i => `<div class="issue ${i.lvl}">${i.msg}</div>`).join('');
+      showTab('resultado');
+    });
+
+    document.getElementById('copyPromptBtn').addEventListener('click', () => {
+      if (!lastAnalysis) return;
+      const prompt = `Reescreva meu currículo abaixo para passar em sistemas ATS mantendo meu tom natural, destacando resultados com números e encaixando estas palavras-chave faltantes: ${lastAnalysis.missingKw.join(', ')}.\n\nCURRÍCULO:\n${lastAnalysis.cv}\n\nVAGA:\n${lastAnalysis.job}`;
+      navigator.clipboard.writeText(prompt);
+      alert('Prompt copiado! É só colar na sua IA preferida.');
+    });
+
+    document.getElementById('goBuilderBtn').addEventListener('click', () => showTab('construtor'));
+
+    const bind = (inputId, previewId, fallback) => {
+      const inp = document.getElementById(inputId);
+      const out = document.getElementById(previewId);
+      inp.addEventListener('input', () => out.textContent = inp.value || fallback);
+    };
+    bind('bName', 'pName', 'Seu nome');
+    bind('bRole', 'pRole', 'Cargo desejado');
+    bind('bContact', 'pContact', 'email@exemplo.com • (11) 99999-9999 • Cidade - UF');
+    bind('bSummary', 'pSummary', 'Seu resumo profissional aparece aqui em tempo real.');
+    bind('bExp', 'pExp', 'Empresa — Cargo (Período)');
+    bind('bEdu', 'pEdu', 'Curso — Instituição (Ano)');
+    bind('bSkills', 'pSkills', 'Liste suas principais competências e ferramentas.');
+  </script>
+</body>
+</html>
