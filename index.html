@@ -120,7 +120,6 @@
   </header>
 
   <main>
-    <!-- ETAPA 1 -->
     <section id="tab-analise" class="no-print">
       <div class="card">
         <h1>Oi! Vamos dar um up no seu currículo? ✨</h1>
@@ -129,7 +128,7 @@
         <div class="upload-box">
           <div>
             <label for="fileInput" style="margin:0 0 4px;">Escolher arquivo de currículo</label>
-            <div style="font-size:0.84rem; color:var(--muted);">PDFs com texto selecionável são lidos página por página automaticamente.</div>
+            <div style="font-size:0.84rem; color:var(--muted);">PDFs com texto selecionável são lidos e analisados na hora.</div>
             <div class="formats">
               <span class="fmt">PDF</span>
               <span class="fmt">TXT</span>
@@ -140,11 +139,16 @@
         </div>
         <div id="fileStatus" class="status-msg"></div>
 
+        <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-top:10px;">
+          <input type="checkbox" id="autoAnalyze" checked />
+          Analisar automaticamente assim que o PDF terminar de carregar
+        </label>
+
         <label for="cvText">Texto do currículo (você pode revisar ou editar antes de analisar)</label>
         <textarea id="cvText" placeholder="Seu currículo vai aparecer aqui assim que você subir o PDF — ou cole direto por aqui."></textarea>
 
-        <label for="jobText">Descrição da vaga dos sonhos (opcional, mas deixa a dica bem mais afiada)</label>
-        <textarea id="jobText" style="min-height: 110px;" placeholder="Cole aqui os requisitos da vaga para vermos quais palavras-chave já estão no seu CV e quais faltam."></textarea>
+        <label for="jobText">Descrição da vaga dos sonhos (opcional)</label>
+        <textarea id="jobText" style="min-height: 110px;" placeholder="Cole aqui os requisitos da vaga para comparar palavras-chave."></textarea>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn" id="analyzeBtn">Fazer análise amigável</button>
@@ -154,14 +158,13 @@
       </div>
     </section>
 
-    <!-- ETAPA 2 -->
     <section id="tab-resultado" class="hidden no-print">
       <div class="card">
         <div class="score-hero">
           <div class="circle" id="scoreCircle">--</div>
           <div>
             <h2 id="scoreTitle">Ainda não analisamos nada por aqui</h2>
-            <p class="sub" id="scoreSubtitle" style="margin:0;">Volte para a aba 1, envie seu PDF ou cole seu texto e clique em "Fazer análise amigável".</p>
+            <p class="sub" id="scoreSubtitle" style="margin:0;">Volte para a aba 1, envie seu PDF ou cole seu texto.</p>
           </div>
         </div>
         <div class="bars" id="criteriaBars"></div>
@@ -169,7 +172,7 @@
 
       <div class="card">
         <h2>Palavras-chave da vaga</h2>
-        <div id="keywordBox"><p class="sub" style="margin:0;">Quando você cola a vaga na etapa 1, mostramos o que já faz match e o que vale encaixar.</p></div>
+        <div id="keywordBox"><p class="sub" style="margin:0;">Cole a vaga na etapa 1 para ver o match.</p></div>
       </div>
 
       <div class="card">
@@ -182,28 +185,18 @@
       </div>
     </section>
 
-    <!-- ETAPA 3 -->
     <section id="tab-construtor">
       <div class="row">
         <div class="card no-print">
           <h2>Construtor de Currículo limpo</h2>
-          <p class="sub">Preencha os campos ao lado e salve em PDF com leitura fácil para recrutadores e sistemas ATS.</p>
-
-          <label>Nome completo</label>
-          <input type="text" id="bName" placeholder="Seu nome" />
-          <label>Cargo / Título profissional</label>
-          <input type="text" id="bRole" placeholder="Ex.: Analista de Marketing Sênior" />
-          <label>Contatos</label>
-          <input type="text" id="bContact" placeholder="email@exemplo.com | (11) 99999-9999 | Cidade - UF" />
-          <label>Resumo profissional</label>
-          <textarea id="bSummary" style="min-height:90px;"></textarea>
-          <label>Experiência profissional</label>
-          <textarea id="bExp" style="min-height:130px;"></textarea>
-          <label>Formação acadêmica</label>
-          <textarea id="bEdu" style="min-height:80px;"></textarea>
-          <label>Habilidades e ferramentas</label>
-          <textarea id="bSkills" style="min-height:70px;"></textarea>
-
+          <p class="sub">Preencha os campos ao lado e salve em PDF.</p>
+          <label>Nome completo</label><input type="text" id="bName" placeholder="Seu nome" />
+          <label>Cargo / Título profissional</label><input type="text" id="bRole" placeholder="Ex.: Analista de Marketing Sênior" />
+          <label>Contatos</label><input type="text" id="bContact" placeholder="email@exemplo.com | (11) 99999-9999 | Cidade - UF" />
+          <label>Resumo profissional</label><textarea id="bSummary" style="min-height:90px;"></textarea>
+          <label>Experiência profissional</label><textarea id="bExp" style="min-height:130px;"></textarea>
+          <label>Formação acadêmica</label><textarea id="bEdu" style="min-height:80px;"></textarea>
+          <label>Habilidades e ferramentas</label><textarea id="bSkills" style="min-height:70px;"></textarea>
           <button class="btn" onclick="window.print()">Salvar / Baixar em PDF</button>
         </div>
 
@@ -211,26 +204,18 @@
           <h3 id="pName">Seu nome</h3>
           <div id="pRole" style="font-weight:600; margin-top:2px;">Cargo desejado</div>
           <div class="meta" id="pContact">email@exemplo.com • (11) 99999-9999 • Cidade - UF</div>
-
-          <h4>Resumo</h4>
-          <p id="pSummary">Seu resumo profissional aparece aqui em tempo real.</p>
-          <h4>Experiência Profissional</h4>
-          <pre id="pExp">Empresa — Cargo (Período)
+          <h4>Resumo</h4><p id="pSummary">Seu resumo profissional aparece aqui em tempo real.</p>
+          <h4>Experiência Profissional</h4><pre id="pExp">Empresa — Cargo (Período)
 • Resultado alcançado com número ou métrica.</pre>
-          <h4>Formação Acadêmica</h4>
-          <pre id="pEdu">Curso — Instituição (Ano)</pre>
-          <h4>Habilidades e Ferramentas</h4>
-          <p id="pSkills">Liste suas principais competências e ferramentas.</p>
+          <h4>Formação Acadêmica</h4><pre id="pEdu">Curso — Instituição (Ano)</pre>
+          <h4>Habilidades e Ferramentas</h4><p id="pSkills">Liste suas principais competências e ferramentas.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <script type="module">
-    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.6.82/pdf.min.mjs';
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.6.82/pdf.worker.min.mjs';
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
     const tabs = document.querySelectorAll('.tab-btn');
     const sections = {
       analise: document.getElementById('tab-analise'),
@@ -246,10 +231,31 @@
     const fileInput = document.getElementById('fileInput');
     const cvText = document.getElementById('cvText');
     const fileStatus = document.getElementById('fileStatus');
+    const autoAnalyze = document.getElementById('autoAnalyze');
 
     function setStatus(msg, type = '') {
       fileStatus.textContent = msg;
       fileStatus.className = `status-msg ${type}`.trim();
+    }
+
+    function ensurePdfJs() {
+      return new Promise((resolve, reject) => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          return resolve(window.pdfjsLib);
+        }
+        const fallback = document.createElement('script');
+        fallback.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+        fallback.onload = () => {
+          if (!window.pdfjsLib) return reject(new Error('PDF.js indisponível'));
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        };
+        fallback.onerror = () => reject(new Error('Falha ao carregar PDF.js'));
+        document.head.appendChild(fallback);
+      });
     }
 
     fileInput.addEventListener('change', async (e) => {
@@ -268,11 +274,13 @@
       if (!isPdf) {
         cvText.value = await file.text();
         setStatus(`Pronto! Carregamos "${file.name}".`, 'ok');
+        if (autoAnalyze.checked) runAnalysis(true);
         return;
       }
 
       try {
-        setStatus(`Lendo "${file.name}"... um segundinho.`, '');
+        setStatus(`Lendo "${file.name}"...`, '');
+        const pdfjsLib = await ensurePdfJs();
         const buffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
 
@@ -280,55 +288,35 @@
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           const page = await pdf.getPage(pageNum);
           const content = await page.getTextContent();
-          const pageText = content.items.map(item => ('str' in item ? item.str : '')).join(' ');
+          const pageText = content.items.map(item => item.str || '').join(' ');
           fullText += `\n--- Página ${pageNum} ---\n${pageText.replace(/\s+/g, ' ').trim()}\n`;
         }
 
         const cleaned = fullText.trim();
-        if (!cleaned || cleaned.replace(/---\s*Página\s*\d+\s*---/g, '').trim().length < 20) {
-          setStatus('Esse PDF parece ser imagem/escaneado ou protegido. Se puder, cole o texto aqui embaixo.', 'err');
+        const plainOnly = cleaned.replace(/---\s*Página\s*\d+\s*---/g, '').trim();
+        if (plainOnly.length < 20) {
+          setStatus('Esse PDF parece ser imagem/escaneado (sem texto selecionável). Cole o texto manualmente abaixo.', 'err');
           return;
         }
 
         cvText.value = cleaned;
         setStatus(`Sucesso! Extraímos ${pdf.numPages} página(s) de "${file.name}".`, 'ok');
+        if (autoAnalyze.checked) runAnalysis(true);
       } catch (err) {
         console.error(err);
-        setStatus('Ops, não deu para ler esse PDF agora. Tente colar o texto manualmente.', 'err');
+        setStatus('Não deu para ler esse PDF no navegador. Verifique sua conexão ou cole o texto abaixo.', 'err');
       }
-    });
-
-    document.getElementById('demoBtn').addEventListener('click', () => {
-      cvText.value = `Ana Costa
-ana.costa@email.com | (11) 98888-7777 | Jundiaí - SP | linkedin.com/in/anacosta
-
-RESUMO
-Profissional de Marketing com 6 anos de experiência em campanhas digitais, branding e análise de dados.
-
-EXPERIÊNCIA
-Analista de Marketing Pleno — Empresa X (2022 - Atual)
-- Liderei campanhas de performance que aumentaram os leads qualificados em 35%.
-- Reduzi o custo por aquisição (CPA) em 18% otimizando anúncios no Meta Ads e Google Ads.
-
-FORMAÇÃO
-Bacharelado em Publicidade e Propaganda — Universidade Y (2018)
-
-HABILIDADES
-Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
-      document.getElementById('jobText').value = `Buscamos Analista de Marketing Sênior com experiência em campanhas digitais, SEO, Google Analytics, Meta Ads, CRM, gestão de projetos e foco em resultados e ROI.`;
-      setStatus('Exemplo carregado! Clique em "Fazer análise amigável".', 'ok');
     });
 
     const stopWords = new Set(['para','com','que','uma','por','dos','das','nas','nos','sobre','como','mais','menos','pelo','pela','seus','suas','isso','esta','este','essa','esse','ser','ter','foi','são','entre','até','sem','muito','pode','todo','toda','buscamos','experiência','conhecimento','vaga','requisitos','responsabilidades']);
     const actionVerbs = ['liderei','aumentei','reduzi','criei','desenvolvi','gerenciei','otimizei','implementei','coordenei','estruturei','lancei','alcancei','melhorei','automatizei','managed','led','increased','reduced'];
-
     let lastAnalysis = null;
 
-    document.getElementById('analyzeBtn').addEventListener('click', () => {
+    function runAnalysis(fromUpload = false) {
       const cv = cvText.value.trim();
       const job = document.getElementById('jobText').value.trim();
-      if (cv.length < 40) {
-        alert('Coloque um pouquinho mais de texto do seu currículo antes de analisar 😊');
+      if (cv.length < 25) {
+        if (!fromUpload) alert('Coloque um pouquinho mais de texto do seu currículo antes de analisar 😊');
         return;
       }
       const lower = cv.toLowerCase();
@@ -340,17 +328,17 @@ Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
       const hasExp = /experi[êe]ncia|profissional|hist[óo]rico/.test(lower);
       const hasEdu = /forma[çc][ãa]o|educa[çc][ãa]o|gradua[çc][ãa]o/.test(lower);
       const hasSkills = /habilidades|compet[êe]ncias|ferramentas|skills/.test(lower);
-      if (hasEmail) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Faltou um e-mail visível no topo — recruiters adoram atalho fácil.' });
-      if (hasPhone) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Vale incluir um telefone/WhatsApp para facilitar o contato.' });
+      if (hasEmail) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Faltou um e-mail visível no topo.' });
+      if (hasPhone) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Vale incluir um telefone/WhatsApp.' });
       if (hasExp) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Não achamos uma seção clara de "Experiência".' });
       if (hasEdu) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Faltou destacar sua "Formação".' });
-      if (hasSkills) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Adicione uma seção de "Habilidades" ou "Ferramentas" para ajudar o filtro ATS.' });
+      if (hasSkills) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Adicione uma seção de "Habilidades" ou "Ferramentas".' });
 
       const numbers = (cv.match(/\b\d+%|\bR\$\s?\d+|\b\d+\s?(anos|projetos|clientes|mil|k|%|leads|pessoas)\b/gi) || []).length;
       const verbs = actionVerbs.filter(v => lower.includes(v)).length;
       const resultados = Math.min(20, Math.min(10, numbers * 2.5) + Math.min(10, verbs * 2.5));
-      if (numbers < 2) issues.push({ lvl: 'warn', msg: 'Seus feitos merecem números! Inclua %, prazos, volumes ou economia gerada.' });
-      if (verbs < 2) issues.push({ lvl: 'warn', msg: 'Abra os tópicos com verbos de ação (ex.: Liderei, Aumentei, Reduzi, Estruturei).' });
+      if (numbers < 2) issues.push({ lvl: 'warn', msg: 'Inclua números (%, prazos, volumes) para provar resultados.' });
+      if (verbs < 2) issues.push({ lvl: 'warn', msg: 'Use verbos de ação (Liderei, Aumentei, Reduzi, Estruturei).' });
 
       let palavras = 14, foundKw = [], missingKw = [];
       if (job.length > 20) {
@@ -358,20 +346,20 @@ Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
         foundKw = words.filter(w => lower.includes(w));
         missingKw = words.filter(w => !lower.includes(w));
         palavras = words.length ? Math.round((foundKw.length / words.length) * 20) : 14;
-        if (missingKw.length > 0) issues.push({ lvl: 'warn', msg: `Encontramos ${missingKw.length} termo(s) da vaga que ainda não aparecem no seu texto.` });
+        if (missingKw.length > 0) issues.push({ lvl: 'warn', msg: `Faltam ${missingKw.length} termo(s) da vaga no currículo.` });
       } else {
-        issues.push({ lvl: 'ok', msg: 'Dica extra: cole a vaga na etapa 1 para ver o match exato de palavras-chave.' });
+        issues.push({ lvl: 'ok', msg: 'Dica: cole a vaga na etapa 1 para comparar palavras-chave.' });
       }
 
       const hasSummary = /resumo|objetivo|sobre mim|perfil/.test(lower);
       const resumo = hasSummary ? (cv.length > 400 ? 20 : 14) : 6;
-      if (!hasSummary) issues.push({ lvl: 'warn', msg: 'Um resumo de 2–3 linhas no topo já ajuda muito a contextualizar seu perfil.' });
+      if (!hasSummary) issues.push({ lvl: 'warn', msg: 'Adicione um resumo curto no topo.' });
 
       const wordCount = cv.split(/\s+/).length;
       let formatacao = 12;
       if (wordCount >= 180 && wordCount <= 900) formatacao = 20;
-      else if (wordCount < 180) { formatacao = 10; issues.push({ lvl: 'warn', msg: 'Está bem curtinho — conte mais sobre o impacto das suas entregas.' }); }
-      else { formatacao = 12; issues.push({ lvl: 'warn', msg: 'Texto bem longo; enxugar excessos deixa a leitura mais rápida.' }); }
+      else if (wordCount < 180) { formatacao = 10; issues.push({ lvl: 'warn', msg: 'Texto curto; detalhe mais suas entregas.' }); }
+      else { formatacao = 12; issues.push({ lvl: 'warn', msg: 'Texto bem longo; tente ser mais direto.' }); }
 
       const total = Math.round(estrutura + resultados + palavras + resumo + formatacao);
       lastAnalysis = { total, cv, job, missingKw };
@@ -402,21 +390,27 @@ Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
 
       document.getElementById('keywordBox').innerHTML = job.length > 20
         ? `<div><strong>Já estão no seu CV (${foundKw.length}):</strong><br>${foundKw.map(k => `<span class="pill hit">${k}</span>`).join('') || 'Nenhuma'}</div>
-           <div style="margin-top:12px;"><strong>Vale encaixar (${missingKw.length}):</strong><br>${missingKw.map(k => `<span class="pill miss">${k}</span>`).join('') || 'Nenhuma, você cobriu tudo!'}</div>`
+           <div style="margin-top:12px;"><strong>Vale encaixar (${missingKw.length}):</strong><br>${missingKw.map(k => `<span class="pill miss">${k}</span>`).join('') || 'Nenhuma!'}</div>`
         : '<p class="sub" style="margin:0;">Nenhuma vaga foi colada na etapa 1.</p>';
 
-      if (issues.length === 0) issues.push({ lvl: 'ok', msg: 'Tudo redondinho por aqui! Seu currículo está bem estruturado.' });
+      if (issues.length === 0) issues.push({ lvl: 'ok', msg: 'Tudo redondinho por aqui!' });
       document.getElementById('issuesBox').innerHTML = issues.map(i => `<div class="issue ${i.lvl}">${i.msg}</div>`).join('');
       showTab('resultado');
+    }
+
+    document.getElementById('analyzeBtn').addEventListener('click', () => runAnalysis(false));
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      cvText.value = `Ana Costa\nana.costa@email.com | (11) 98888-7777 | Jundiaí - SP\n\nRESUMO\nMarketing com 6 anos de experiência em campanhas digitais.\n\nEXPERIÊNCIA\nAnalista — Empresa X (2022 - Atual)\n- Liderei campanhas que aumentaram leads em 35%.\n\nFORMAÇÃO\nPublicidade e Propaganda — Univ. Y (2018)\n\nHABILIDADES\nAnalytics, Meta Ads, Figma`;
+      document.getElementById('jobText').value = `Analista de Marketing Sênior com SEO, Analytics, Meta Ads e ROI.`;
+      runAnalysis(false);
     });
 
     document.getElementById('copyPromptBtn').addEventListener('click', () => {
       if (!lastAnalysis) return;
-      const prompt = `Reescreva meu currículo abaixo para passar em sistemas ATS mantendo meu tom natural, destacando resultados com números e encaixando estas palavras-chave faltantes: ${lastAnalysis.missingKw.join(', ')}.\n\nCURRÍCULO:\n${lastAnalysis.cv}\n\nVAGA:\n${lastAnalysis.job}`;
+      const prompt = `Reescreva meu currículo abaixo para ATS, destacando métricas e encaixando: ${lastAnalysis.missingKw.join(', ')}.\n\nCURRÍCULO:\n${lastAnalysis.cv}\n\nVAGA:\n${lastAnalysis.job}`;
       navigator.clipboard.writeText(prompt);
-      alert('Prompt copiado! É só colar na sua IA preferida.');
+      alert('Prompt copiado!');
     });
-
     document.getElementById('goBuilderBtn').addEventListener('click', () => showTab('construtor'));
 
     const bind = (inputId, previewId, fallback) => {
