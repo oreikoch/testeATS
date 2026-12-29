@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fura-Robô | Seu currículo passa no ATS?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4f6ff;--card:#fff;--ink:#14213d;--blue:#2f4bff;--mark:#ffe14d;--line:#cbd2ee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1730;--card:#19244a;--ink:#eef1ff;--blue:#8494ff;--mark:#6b5a00;--line:#344272}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',sans-serif}
+main,header{max-width:780px;margin:auto;padding:16px}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1}h1{font-size:clamp(2.2rem,8vw,4rem);margin:.3em 0}
+mark{background:var(--mark);color:inherit}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{font:700 1rem 'Source Sans 3',sans-serif;padding:10px 16px;border:2px solid var(--blue);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+textarea,input,select{width:100%;font:inherit;padding:10px;margin:4px 0 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+textarea{min-height:130px}section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+#nota{font:800 4rem 'Bricolage Grotesque',sans-serif}progress{width:100%;accent-color:var(--blue)}
+#cv{white-space:pre-wrap}
+@media print{:root{--bg:#fff;--ink:#000}header,section>:not(#cv){display:none!important}#cv{border:0;padding:0;font:11pt/1.4 Arial,sans-serif}}
+</style></head><body>
+<header><h1>Seu currículo <mark>fura o robô</mark>?</h1>
+<p>Fura-Robô dá uma nota de 0 a 100 e mostra o que ajustar. Grátis, sem cadastro, e seu currículo não sai do seu navegador.</p>
+<nav></nav></header>
+<main>
+<section data-t="Analisar">
+<label>Envie PDF, Word (.docx) ou TXT<input type="file" id="arq" accept=".pdf,.docx,.txt"></label>
+<label>Ou cole o texto do currículo<textarea id="txt"></textarea></label>
+<label>Descrição da vaga (opcional, melhora a análise)<textarea id="vaga"></textarea></label>
+<button class="go" id="analisar">Ver minha nota</button>
+<div id="res" aria-live="polite"></div>
+<div id="mel"></div>
+</section>
+<section data-t="Criar currículo">
+<div id="form"></div>
+<button class="go" id="gerar">Montar currículo</button>
+<button onclick="print()">Baixar em PDF</button>
+<button id="usar">Analisar este currículo</button>
+<div id="cv" class="box"></div>
+</section>
+<section data-t="Candidaturas">
+<label>Empresa<input id="emp"></label><label>Cargo<input id="cargo"></label>
+<button class="go" id="add">Salvar candidatura</button><div id="lista"></div>
+</section>
+<section data-t="LinkedIn"><h2>Checklist do LinkedIn</h2><div id="li" class="box"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ler=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}};
+const salvar=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+
+const abas=[...document.querySelectorAll('section')];
+function abrir(i){abas.forEach((s,n)=>{s.classList.toggle('on',n==i);$('nav').children[n].setAttribute('aria-pressed',n==i)})}
+abas.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.onclick=()=>abrir(i);$('nav').append(b)});abrir(0);
+
+function juntar(itens){
+ let out='',u=null;
+ for(const i of itens){
+  if(u&&i.str){const x=i.transform[4],y=i.transform[5],h=i.height||10;
+   if(Math.abs(y-u.transform[5])>h*.5){if(!out.endsWith('\n'))out+='\n'}
+   else if(x-(u.transform[4]+u.width)>h*.15&&!/\s$/.test(out))out+=' '}
+  out+=i.str;if(i.hasEOL)out+='\n';if(i.str)u=i;
+ }
+ return out;
+}
+const marcas=/linkedin|youtube|indesign|powerpoint|wordpress|javascript|tiktok|whatsapp|github|hubspot|capcut|mlabs|unifaccamp|coderhouse/i;
+function unir(t){
+ const out=[];let vazio=false,tam=0;
+ for(const bruto of t.split('\n')){
+  const l=bruto.trim();if(!l){vazio=true;continue}
+  const a=out[out.length-1];
+  const novo=/^([-•●▪◆✔➤*]|\d{1,2}[\/.]\d)/.test(l)||secoes.test(l)||/@|linkedin\.com/i.test(l);
+  const meio=a&&!secoes.test(a)&&!/[.!?:;]$/.test(a)&&(/^[a-zà-ú(]/.test(l)||/(,| (e|de|da|do|das|dos|em|para|com|a|o|na|no))$/i.test(a)||(tam>70&&!/(19|20)\d\d|atual$/i.test(a)));
+  if(meio&&!novo)out[out.length-1]=a.replace(/([a-zà-ú])-$/,'$1')+(/[a-zà-ú]-$/.test(a)?'':' ')+l;
+  else{if(vazio&&a)out.push('');out.push(l)}
+  tam=l.length;vazio=false;
+ }
+ return out.join('\n');
+}
+function consertar(t){
+ return unir(t).normalize('NFKC').replace(/\S+/g,w=>/@|\/|www\.|\.com/i.test(w)||marcas.test(w)?w:
+   w.replace(/([a-zà-ú]{2})([A-ZÀ-Ú][a-zà-ú]{2})/g,'$1 $2')
+    .replace(/([a-zà-ú]{2}\.)([A-ZÀ-Ú])/g,'$1 $2')
+    .replace(/([,;])([A-Za-zÀ-ú])/g,'$1 $2'))
+  .replace(/[ \t]+([,.;:])(?=\s|$)/g,'$1').replace(/ {2,}/g,' ');
+}
+const secoes=/^(resumo|perfil|objetivo|experi[eê]ncia|forma[cç][aã]o|educa[cç][aã]o|habilidades|compet[eê]ncias|ferramentas|idiomas|cursos)( profissional| acad[eê]mica)?:?$/i;
+const final=t=>t.replace(/^.*\[preencha.*\]\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+async function word(t){
+ const {Document,Packer,Paragraph,TextRun,HeadingLevel}=docx;
+ const ps=final(t).split('\n').map((l,i)=>{const x=l.trim();
+  if(i==0)return new Paragraph({heading:HeadingLevel.TITLE,children:[new TextRun(x)]});
+  if(secoes.test(x))return new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun(x.toUpperCase())]});
+  return /^[-•]\s*/.test(x)?new Paragraph({text:x.replace(/^[-•]\s*/,''),bullet:{level:0}}):new Paragraph(x)});
+ const d=new Document({styles:{default:{document:{run:{font:'Arial',size:22}},title:{run:{font:'Arial',size:32,bold:true}},heading1:{run:{font:'Arial',size:24,bold:true},paragraph:{spacing:{before:240,after:80}}}}},sections:[{children:ps}]});
+ const a=document.createElement('a');a.href=URL.createObjectURL(await Packer.toBlob(d));a.download='curriculo-ats.docx';a.click();
+}
+
+$('#arq').onchange=async e=>{
+ $('#mel').textContent='';
+ const f=e.target.files[0];if(!f)return;
+ $('#txt').value='';$('#res').textContent='Lendo o arquivo...';
+ try{
+  let t='';const n=f.name.toLowerCase();
+  if(n.endsWith('.pdf')){
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+   for(let p=1;p<=d.numPages;p++){const c=await(await d.getPage(p)).getTextContent();t+=juntar(c.items)+'\n'}
+  }else if(n.endsWith('.docx'))t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  else t=await f.text();
+  $('#txt').value=consertar(t).trim();
+  $('#res').textContent=t.trim()?'Arquivo lido. Confira o texto acima: é isso que o robô tende a enxergar.':'Não achei texto. O arquivo pode ser uma imagem, e o robô também não vai ler.';
+ }catch(err){$('#res').textContent='Não consegui ler o arquivo. Cole o texto no campo acima.'}
+};
+
+const verbos=/\b(aumentei|reduzi|criei|liderei|geri|gerenciei|implementei|desenvolvi|otimizei|entreguei|conquistei|planejei|coordenei|produzi|lancei|aumento|reducao|criacao|gestao|desenvolvimento|planejamento|producao|lideranca)\b/;
+const comuns=new Set('para como com uma dos das que por mais sobre entre sera voce nossa nosso vaga area empresa experiencia trabalho requisitos atividades beneficios conhecimento profissional ser ter seu sua nos nas aos'.split(' '));
+const palavras=s=>norm(s).match(/[a-z0-9+#]{3,}/g)||[];
+
+$('#analisar').onclick=()=>{
+ const t=$('#txt').value.replace(/^.*\[preencha.*\]\s*$/gm,'').trim();
+ if(t.length<100){$('#res').textContent='Cole o currículo completo ou envie o arquivo.';return}
+ const n=norm(t),linhas=t.split('\n').filter(l=>l.trim()),dicas=[];
+ const pts=(lista)=>Math.round(lista.filter(([ok,d])=>ok||!dicas.push(d)).length/lista.length*100);
+ const com=linhas.filter(l=>/\d+\s*(%|mil|clientes|pessoas|projetos|leads|x\b)|r\$/i.test(l)).length;
+ const crit={
+  'Estrutura':pts([[/\S+@\S+\.\w+/.test(t),'Inclua um e-mail.'],[/\d{4,5}[-\s]?\d{4}/.test(t),'Inclua um telefone com DDD.'],[/experiencia/.test(n),'Crie a seção "Experiência".'],[/formacao|educacao/.test(n),'Crie a seção "Formação".'],[/habilidades|competencias|ferramentas/.test(n),'Crie a seção "Habilidades".']]),
+  'Resultados':pts([[com>=1,'Mostre ao menos um resultado com número (%, R$, leads).'],[com>=3,'Tenha 3 ou mais resultados com números, só se forem verdadeiros.'],[verbos.test(n),'Comece as linhas com ações: criei, liderei, reduzi.']]),
+  'Resumo':pts([[/resumo|perfil|sobre|objetivo/.test(n),'Adicione um "Resumo" no topo, com 3 ou 4 linhas.'],[/linkedin\.com/.test(n),'Coloque o link do seu LinkedIn.']]),
+  'Formatação':pts([[t.length<7000,'Está longo: tente caber em 2 páginas.'],[!linhas.some(l=>/\s{6,}|\||\t/.test(l)),'Evite colunas, tabelas e barras verticais.'],[linhas.filter(l=>l.length>450).length<3,'Quebre parágrafos longos em tópicos curtos.'],[!/[★●◆■▪✔➤]{2,}/.test(t),'Troque ícones e estrelas de nível por texto.']])
+ };
+ const freq={};palavras($('#vaga').value).filter(p=>!comuns.has(p)&&isNaN(p)).forEach(p=>freq[p]=(freq[p]||0)+1);
+ const chaves=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,20),tem=new Set(palavras(t));
+ const faltam=chaves.filter(p=>!tem.has(p));
+ if(chaves.length){crit['Palavras-chave']=Math.round((1-faltam.length/chaves.length)*100)}
+ const v=Object.values(crit),nota=Math.round(v.reduce((a,b)=>a+b)/v.length);
+ const fracas=linhas.filter(l=>/responsavel por|atividades|auxiliava|ajudava/.test(norm(l)));
+ $('#res').innerHTML=`<div class="box"><div id="nota">${nota}<small>/100</small></div>${Object.entries(crit).map(([k,x])=>`<div>${k}: ${x}<progress max="100" value="${x}"></progress></div>`).join('')}${chaves.length?'':'<p>Cole uma vaga para avaliar as palavras-chave.</p>'}</div>
+ <div class="box"><h2>O que ajustar</h2><ul>${dicas.map(d=>`<li>${d}</li>`).join('')||'<li>Nenhum problema básico encontrado.</li>'}</ul>
+ ${faltam.length?`<p>Termos da vaga que não aparecem (use só os que forem verdade): <mark>${esc(faltam.join(', '))}</mark></p>`:''}
+ ${fracas.length?`<h2>Trechos para reescrever</h2>${fracas.map(l=>`<p><mark>${esc(l)}</mark></p>`).join('')}<p>Troque a tarefa pelo que você fez e o que mudou.</p>`:''}</div>
+ <p>A nota é uma estimativa e não garante aprovação.</p><button class="go" id="melhorar">Melhorar meu currículo</button> <button id="ia">Copiar pedido de reescrita para usar numa IA grátis</button>`;
+ $('#melhorar').onclick=()=>melhorar(t,nota,fracas,crit);
+ const ev=$('#evol');if(ev)ev.textContent=`Sua nota foi de ${ev.dataset.antes} para ${nota}.`;
+ $('#ia').onclick=e=>navigator.clipboard.writeText(`Reescreva meu currículo para ATS, em coluna única, sem inventar dados.\n\nCURRÍCULO:\n${t}\n\nVAGA:\n${$('#vaga').value}`).then(()=>e.target.textContent='Copiado',()=>e.target.textContent='Não foi possível copiar');
+};
+
+function melhorar(t,antes,fracas,crit){
+ const n=norm(t),falta=[];
+ if(!/\S+@\S+\.\w+/.test(t))falta.push('E-mail: [preencha seu e-mail]');
+ if(!/\d{4,5}[-\s]?\d{4}/.test(t))falta.push('Telefone: [preencha com DDD]');
+ if(!/linkedin\.com/.test(n))falta.push('LinkedIn: [preencha o link]');
+ if(!/resumo|perfil|sobre|objetivo/.test(n))falta.push('RESUMO: [preencha: cargo, anos de experiência e principal resultado]');
+ [['experiencia','EXPERIÊNCIA'],['formacao|educacao','FORMAÇÃO'],['habilidades|competencias|ferramentas','HABILIDADES']].forEach(([re,h])=>{if(!new RegExp(re).test(n))falta.push(h+': [preencha]')});
+ const limpo=t.replace(/[★●◆■▪✔➤•]+/g,'-').replace(/[ \t]*[|\t][ \t]*/g,', ').replace(/ {3,}/g,' ').replace(/\n{3,}/g,'\n\n');
+ $('#mel').innerHTML=`<div class="box"><h2>Melhorar currículo</h2><p>Já limpei ícones, barras e espaços. Complete os trechos [preencha] apenas com informações verdadeiras. Nota antes: ${antes}. Comece por: ${Object.entries(crit).sort((a,b)=>a[1]-b[1])[0][0]}.</p><div id="fr"></div><label>Seu currículo<textarea id="ed" lang="pt-BR" spellcheck="true" style="min-height:320px"></textarea></label><button class="go" id="re">Recalcular nota</button> <button id="fix">Consertar espaços</button> <button id="docx">Baixar Word (ATS)</button> <button id="pdf">Baixar PDF (ATS)</button><p><b id="evol" data-antes="${antes}" aria-live="polite"></b></p></div>`;
+ const ed=$('#ed');ed.value=(falta.length?falta.join('\n')+'\n\n':'')+limpo;
+ fracas.forEach(l=>{const alvo=l.replace(/[★●◆■▪✔➤•]+/g,'-').replace(/[ \t]*[|\t][ \t]*/g,', ').replace(/ {3,}/g,' ').trim();
+  const d=document.createElement('div');d.innerHTML=`<p><mark>${esc(l)}</mark></p><input aria-label="Nova frase" placeholder="Ação + o que fez + resultado. Ex.: Criei..., o que gerou..."><button>Trocar no texto</button>`;
+  d.querySelector('button').onclick=e=>{const v=d.querySelector('input').value.trim();if(!v)return;if(ed.value.includes(alvo)){ed.value=ed.value.replace(alvo,()=>v);e.target.textContent='Trocado'}else e.target.textContent='Ajuste direto no texto abaixo'};
+  $('#fr').append(d)});
+ $('#re').onclick=()=>{$('#txt').value=ed.value;$('#analisar').click()};
+ $('#fix').onclick=()=>ed.value=consertar(ed.value);
+ $('#docx').onclick=()=>word(ed.value).catch(()=>alert('Não foi possível gerar o Word. Tente o PDF.'));
+ $('#pdf').onclick=()=>{$('#cv').textContent=final(ed.value);abrir(1);print()};
+ $('#mel').scrollIntoView();
+}
+
+const campos=['Nome','Contato (e-mail, telefone, cidade, LinkedIn)','Resumo','Experiência','Formação','Habilidades','Idiomas'],dados=ler('cv',{});
+campos.forEach((c,i)=>{const l=document.createElement('label'),a=document.createElement(i<2?'input':'textarea');l.textContent=c;a.value=dados[c]||'';a.oninput=()=>{dados[c]=a.value;salvar('cv',dados)};l.append(a);$('#form').append(l)});
+const montar=()=>campos.filter(c=>dados[c]).map((c,i)=>(c=='Nome'||c.startsWith('Contato'))?dados[c]:'\n'+c.toUpperCase()+'\n'+dados[c]).join('\n');
+$('#gerar').onclick=()=>$('#cv').textContent=montar();
+$('#cv').textContent=montar();
+$('#usar').onclick=()=>{$('#txt').value=montar();abrir(0);$('#analisar').click()};
+
+let apps=ler('apps',[]);
+const fases=['Enviado','Entrevista','Proposta','Encerrado'];
+function listar(){$('#lista').innerHTML='';apps.forEach((a,i)=>{const d=document.createElement('div');d.className='box';d.innerHTML=`<b>${esc(a.e)}</b> ${esc(a.c)} (${a.d})<select aria-label="Fase">${fases.map(f=>`<option ${f==a.f?'selected':''}>${f}</option>`).join('')}</select><button>Excluir</button>`;d.querySelector('select').onchange=e=>{a.f=e.target.value;salvar('apps',apps)};d.querySelector('button').onclick=()=>{apps.splice(i,1);salvar('apps',apps);listar()};$('#lista').append(d)})}
+$('#add').onclick=()=>{if(!$('#emp').value.trim())return;apps.push({e:$('#emp').value,c:$('#cargo').value,d:new Date().toLocaleDateString('pt-BR'),f:fases[0]});salvar('apps',apps);$('#emp').value=$('#cargo').value='';listar()};
+listar();
+
+['Foto nítida, com rosto visível','Título com o cargo que você busca','"Sobre" em primeira pessoa, com resultados','Experiências com conquistas','Pelo menos 10 competências','URL personalizada','Pedir 2 recomendações','Postar ou comentar toda semana'].forEach(x=>{const l=document.createElement('p');l.innerHTML=`<label><input type="checkbox" style="width:auto"> ${x}</label>`;const c=l.querySelector('input');c.checked=ler(x,false);c.onchange=()=>salvar(x,c.checked);$('#li').append(l)});
+</script>
+</body></html>
