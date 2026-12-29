@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassaATS — Análise e Construtor de Currículo Gratuito</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --good: #1e8e3e;
+      --warn: #f29900;
+      --bad: #d93025;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+    }
+    .nav { max-width: 1020px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; padding: 8px 14px;
+      border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--text); color: #fff; }
+    main { max-width: 1020px; margin: 28px auto; padding: 0 20px 60px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(0,0,0,0.06);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.03em; }
+    h2 { font-size: 1.25rem; margin: 0 0 12px; }
+    p.sub { color: var(--muted); margin: 0 0 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 14px 0 6px; }
+    textarea, input[type="text"], input[type="email"] {
+      width: 100%; padding: 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: #fff; border: none; padding: 12px 20px;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 16px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary { background: #e8e8ed; color: var(--text); }
+    .btn.secondary:hover { background: #dcdce2; }
+    .hidden { display: none !important; }
+    .score-hero { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .circle {
+      width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 2rem; font-weight: 700; border: 8px solid var(--accent); flex-shrink: 0;
+    }
+    .bars { display: grid; gap: 12px; margin-top: 18px; }
+    .bar-row { display: grid; grid-template-columns: 160px 1fr 56px; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .bar-bg { height: 10px; background: #e8e8ed; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 500; margin: 4px 4px 0 0; background: #f2f2f7;
+    }
+    .pill.miss { background: #fce8e6; color: var(--bad); }
+    .pill.hit { background: #e6f4ea; color: var(--good); }
+    .issue { padding: 12px 14px; border-left: 4px solid var(--warn); background: #fff9ec; border-radius: 8px; margin-top: 10px; font-size: 0.92rem; }
+    .issue.bad { border-color: var(--bad); background: #fef1f0; }
+    .issue.ok { border-color: var(--good); background: #edf8f0; }
+    /* Preview do Currículo */
+    #cvPreview {
+      background: #fff; border: 1px solid var(--border); padding: 36px; border-radius: 8px;
+      font-size: 0.94rem; color: #111;
+    }
+    #cvPreview h3 { margin: 0; font-size: 1.5rem; }
+    #cvPreview .meta { color: #555; font-size: 0.88rem; margin: 4px 0 18px; }
+    #cvPreview h4 {
+      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em;
+      border-bottom: 1.5px solid #111; padding-bottom: 4px; margin: 18px 0 8px;
+    }
+    #cvPreview p, #cvPreview pre { margin: 0; white-space: pre-wrap; font-family: inherit; }
+    .privacy { font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      main { margin: 0; padding: 0; max-width: 100%; }
+      #cvPreview { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="no-print">
+    <div class="nav">
+      <div class="brand">Passa<span>ATS</span></div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="analise">1. Análise ATS Grátis</button>
+        <button class="tab-btn" data-tab="resultado">2. Diagnóstico</button>
+        <button class="tab-btn" data-tab="construtor">3. Construtor de CV (PDF)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ETAPA 1: ENVIO / COLAGEM -->
+    <section id="tab-analise" class="no-print">
+      <div class="card">
+        <h1>Descubra a nota ATS do seu currículo</h1>
+        <p class="sub">Tudo roda 100% no seu navegador: seus dados não são enviados para nenhum servidor e não exigem cadastro.</p>
+
+        <label for="fileInput">Enviar arquivo de texto (.txt ou .md) — opcional</label>
+        <input type="file" id="fileInput" accept=".txt,.md" />
+
+        <label for="cvText">Ou cole o texto completo do seu currículo *</label>
+        <textarea id="cvText" placeholder="Ex.:&#10;Nome Completo&#10;email@exemplo.com | (11) 99999-9999 | LinkedIn | Cidade - SP&#10;&#10;RESUMO&#10;...&#10;&#10;EXPERIÊNCIA&#10;...&#10;&#10;FORMAÇÃO&#10;...&#10;&#10;HABILIDADES&#10;..."></textarea>
+
+        <label for="jobText">Descrição da vaga em vista (opcional, mas recomendado para comparar palavras-chave)</label>
+        <textarea id="jobText" style="min-height: 110px;" placeholder="Cole aqui os requisitos e responsabilidades da vaga..."></textarea>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="analyzeBtn">Analisar meu currículo</button>
+          <button class="btn secondary" id="demoBtn">Testar com exemplo</button>
+        </div>
+        <p class="privacy">Privacidade garantida: nenhuma informação sai do seu computador ou celular.</p>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: DIAGNÓSTICO ATS -->
+    <section id="tab-resultado" class="hidden no-print">
+      <div class="card">
+        <div class="score-hero">
+          <div class="circle" id="scoreCircle">--</div>
+          <div>
+            <h2 id="scoreTitle">Aguardando análise</h2>
+            <p class="sub" id="scoreSubtitle" style="margin:0;">Cole seu currículo na aba 1 e clique em "Analisar meu currículo".</p>
+          </div>
+        </div>
+        <div class="bars" id="criteriaBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Palavras-chave da vaga</h2>
+        <div id="keywordBox"><p class="sub" style="margin:0;">Se você informar a vaga na etapa 1, aqui aparecem os termos encontrados e os que estão faltando.</p></div>
+      </div>
+
+      <div class="card">
+        <h2>Pontos de atenção e melhorias</h2>
+        <div id="issuesBox"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn" id="copyPromptBtn">Copiar prompt para reescrever com IA</button>
+          <button class="btn secondary" id="goBuilderBtn">Abrir no Construtor de CV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: CONSTRUTOR DE CURRÍCULO -->
+    <section id="tab-construtor">
+      <div class="row">
+        <div class="card no-print">
+          <h2>Construtor de Currículo (formato ATS)</h2>
+          <p class="sub">Preencha os campos e exporte um PDF limpo, legível por sistemas de triagem automática.</p>
+
+          <label>Nome completo</label>
+          <input type="text" id="bName" placeholder="Seu Nome" />
+          <label>Cargo / Título profissional</label>
+          <input type="text" id="bRole" placeholder="Ex.: Analista de Marketing Sênior" />
+          <label>Contatos (e-mail, telefone, cidade, LinkedIn/portfólio)</label>
+          <input type="text" id="bContact" placeholder="email@exemplo.com | (11) 99999-9999 | Cidade - UF" />
+          <label>Resumo profissional</label>
+          <textarea id="bSummary" style="min-height:90px;"></textarea>
+          <label>Experiência profissional</label>
+          <textarea id="bExp" style="min-height:130px;"></textarea>
+          <label>Formação acadêmica</label>
+          <textarea id="bEdu" style="min-height:80px;"></textarea>
+          <label>Habilidades / Ferramentas</label>
+          <textarea id="bSkills" style="min-height:70px;"></textarea>
+
+          <button class="btn" onclick="window.print()">Baixar / Salvar em PDF</button>
+        </div>
+
+        <div id="cvPreview">
+          <h3 id="pName">Seu Nome</h3>
+          <div id="pRole" style="font-weight:600; margin-top:2px;">Cargo desejado</div>
+          <div class="meta" id="pContact">email@exemplo.com • (11) 99999-9999 • Cidade - UF</div>
+
+          <h4>Resumo</h4>
+          <p id="pSummary">Seu resumo profissional aparecerá aqui.</p>
+          <h4>Experiência Profissional</h4>
+          <pre id="pExp">Empresa — Cargo (Período)&#10;• Resultado alcançado com número/métrica.</pre>
+          <h4>Formação Acadêmica</h4>
+          <pre id="pEdu">Curso — Instituição (Ano)</pre>
+          <h4>Habilidades e Ferramentas</h4>
+          <p id="pSkills">Liste suas principais competências técnicas e ferramentas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = {
+      analise: document.getElementById('tab-analise'),
+      resultado: document.getElementById('tab-resultado'),
+      construtor: document.getElementById('tab-construtor')
+    };
+    function showTab(name) {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      Object.entries(sections).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+    }
+    tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+    showTab('analise');
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => document.getElementById('cvText').value = reader.result;
+      reader.readAsText(file);
+    });
+
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      document.getElementById('cvText').value = `Maria Silva
+maria.silva@email.com | (11) 98888-7777 | São Paulo - SP | linkedin.com/in/mariasilva
+
+RESUMO
+Profissional de Marketing com 6 anos de experiência em campanhas digitais, branding e análise de dados.
+
+EXPERIÊNCIA
+Analista de Marketing Pleno — Empresa X (2022 - Atual)
+- Liderei campanhas de performance que aumentaram os leads qualificados em 35%.
+- Reduzi o custo por aquisição (CPA) em 18% otimizando anúncios no Meta Ads e Google Ads.
+
+FORMAÇÃO
+Bacharelado em Publicidade e Propaganda — Universidade Y (2018)
+
+HABILIDADES
+Google Analytics, Meta Ads, Figma, Excel, SEO, Gestão de Projetos`;
+      document.getElementById('jobText').value = `Buscamos Analista de Marketing Sênior com experiência em campanhas digitais, SEO, Google Analytics, Meta Ads, CRM, gestão de projetos e foco em resultados e ROI.`;
+    });
+
+    const stopWords = new Set(['para','com','que','uma','por','dos','das','nas','nos','sobre','como','mais','menos','pelo','pela','seus','suas','isso','esta','este','essa','esse','ser','ter','foi','são','entre','até','sem','muito','pode','todo','toda','buscamos','experiência','conhecimento','vaga','requisitos','responsabilidades']);
+    const actionVerbs = ['liderei','aumentei','reduzi','criei','desenvolvi','gerenciei','otimizei','implementei','coordenei','estruturei','lancei','alcancei','melhorei','automatizei','negotiate','managed','led','increased','reduced'];
+
+    let lastAnalysis = null;
+
+    document.getElementById('analyzeBtn').addEventListener('click', () => {
+      const cv = document.getElementById('cvText').value.trim();
+      const job = document.getElementById('jobText').value.trim();
+      if (cv.length < 40) {
+        alert('Cole o texto do seu currículo antes de analisar.');
+        return;
+      }
+      const lower = cv.toLowerCase();
+      const issues = [];
+
+      // 1. Estrutura (0-20)
+      let estrutura = 0;
+      const hasEmail = /[\w.-]+@[\w.-]+\.\w+/.test(cv);
+      const hasPhone = /\d{4,5}[-\s]?\d{4}/.test(cv);
+      const hasExp = /experi[êe]ncia|profissional|hist[óo]rico/.test(lower);
+      const hasEdu = /forma[çc][ãa]o|educa[çc][ãa]o|gradua[çc][ãa]o/.test(lower);
+      const hasSkills = /habilidades|compet[êe]ncias|ferramentas|skills/.test(lower);
+      if (hasEmail) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Não encontramos um e-mail válido no topo do currículo.' });
+      if (hasPhone) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Adicione um telefone/WhatsApp para facilitar o contato do recrutador.' });
+      if (hasExp) estrutura += 4; else issues.push({ lvl: 'bad', msg: 'Falta uma seção clara de "Experiência".' });
+      if (hasEdu) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Falta uma seção clara de "Formação".' });
+      if (hasSkills) estrutura += 4; else issues.push({ lvl: 'warn', msg: 'Inclua uma seção de "Habilidades" ou "Ferramentas" para o ATS encontrar suas competências.' });
+
+      // 2. Resultados com números e verbos de ação (0-20)
+      const numbers = (cv.match(/\b\d+%|\bR\$\s?\d+|\b\d+\s?(anos|projetos|clientes|mil|k|%|leads|pessoas)\b/gi) || []).length;
+      const verbs = actionVerbs.filter(v => lower.includes(v)).length;
+      const resultados = Math.min(20, Math.min(10, numbers * 2.5) + Math.min(10, verbs * 2.5));
+      if (numbers < 2) issues.push({ lvl: 'warn', msg: 'Poucos resultados quantificados. Adicione números (%, R$, tempo economizado, volume de entregas).' });
+      if (verbs < 2) issues.push({ lvl: 'warn', msg: 'Use mais verbos de ação no início dos tópicos (ex.: Liderei, Aumentei, Reduzi, Estruturei).' });
+
+      // 3. Palavras-chave (0-20)
+      let palavras = 14, foundKw = [], missingKw = [];
+      if (job.length > 20) {
+        const words = [...new Set((job.toLowerCase().match(/[a-záàâãéèêíïóôõöúçñ]{4,}/g) || []).filter(w => !stopWords.has(w)))].slice(0, 18);
+        foundKw = words.filter(w => lower.includes(w));
+        missingKw = words.filter(w => !lower.includes(w));
+        palavras = words.length ? Math.round((foundKw.length / words.length) * 20) : 14;
+        if (missingKw.length > 0) issues.push({ lvl: 'warn', msg: `Faltam ${missingKw.length} palavras-chave presentes na vaga.` });
+      } else {
+        issues.push({ lvl: 'ok', msg: 'Dica: cole a descrição da vaga para receber uma comparação exata de palavras-chave.' });
+      }
+
+      // 4. Resumo (0-20)
+      const hasSummary = /resumo|objetivo|sobre mim|perfil/.test(lower);
+      const resumo = hasSummary ? (cv.length > 400 ? 20 : 14) : 6;
+      if (!hasSummary) issues.push({ lvl: 'warn', msg: 'Adicione um Resumo Profissional curto (2–3 linhas) no início.' });
+
+      // 5. Formatação / Tamanho (0-20)
+      const wordCount = cv.split(/\s+/).length;
+      let formatacao = 12;
+      if (wordCount >= 180 && wordCount <= 900) formatacao = 20;
+      else if (wordCount < 180) { formatacao = 10; issues.push({ lvl: 'warn', msg: 'Seu currículo parece muito curto. Detalhe melhor suas entregas.' }); }
+      else { formatacao = 12; issues.push({ lvl: 'warn', msg: 'Currículo muito longo. Tente manter objetivo (1 a 2 páginas).' }); }
+
+      const total = Math.round(estrutura + resultados + palavras + resumo + formatacao);
+      lastAnalysis = { total, cv, job, missingKw };
+
+      const circle = document.getElementById('scoreCircle');
+      circle.textContent = total;
+      circle.style.borderColor = total >= 75 ? 'var(--good)' : total >= 50 ? 'var(--warn)' : 'var(--bad)';
+      document.getElementById('scoreTitle').textContent = total >= 75 ? 'Bom desempenho na triagem ATS' : total >= 50 ? 'Desempenho regular — dá para melhorar' : 'Risco alto de descarte automático';
+      document.getElementById('scoreSubtitle').textContent = `Nota calculada nos 5 critérios de triagem (${wordCount} palavras analisadas).`;
+
+      const criteria = [
+        ['Estrutura', estrutura],
+        ['Resultados', Math.round(resultados)],
+        ['Palavras-chave', palavras],
+        ['Resumo', resumo],
+        ['Formatação', formatacao]
+      ];
+      document.getElementById('criteriaBars').innerHTML = criteria.map(([name, val]) => `
+        <div class="bar-row">
+          <strong>${name}</strong>
+          <div class="bar-bg"><div class="bar-fill" style="width:${(val/20)*100}%; background:${val>=15?'var(--good)':val>=10?'var(--warn)':'var(--bad)'}"></div></div>
+          <span>${val}/20</span>
+        </div>
+      `).join('');
+
+      document.getElementById('keywordBox').innerHTML = job.length > 20
+        ? `<div><strong>Encontradas (${foundKw.length}):</strong><br>${foundKw.map(k => `<span class="pill hit">${k}</span>`).join('') || 'Nenhuma'}</div>
+           <div style="margin-top:12px;"><strong>Faltando (${missingKw.length}):</strong><br>${missingKw.map(k => `<span class="pill miss">${k}</span>`).join('') || 'Nenhuma!'}</div>`
+        : '<p class="sub" style="margin:0;">Nenhuma vaga informada na etapa 1.</p>';
+
+      document.getElementById('issuesBox').innerHTML = issues.map(i => `<div class="issue ${i.lvl}">${i.msg}</div>`).join('');
+      showTab('resultado');
+    });
+
+    document.getElementById('copyPromptBtn').addEventListener('click', () => {
+      if (!lastAnalysis) return;
+      const prompt = `Reescreva meu currículo abaixo para passar em sistemas ATS, melhorando verbos de ação, destacando resultados com números e incluindo naturalmente estas palavras-chave faltantes: ${lastAnalysis.missingKw.join(', ')}.\n\nCURRÍCULO:\n${lastAnalysis.cv}\n\nVAGA:\n${lastAnalysis.job}`;
+      navigator.clipboard.writeText(prompt);
+      alert('Prompt copiado! Cole em qualquer IA gratuita para reescrever seu currículo.');
+    });
+
+    document.getElementById('goBuilderBtn').addEventListener('click', () => showTab('construtor'));
+
+    // Live preview do construtor
+    const bind = (inputId, previewId, fallback) => {
+      const inp = document.getElementById(inputId);
+      const out = document.getElementById(previewId);
+      inp.addEventListener('input', () => out.textContent = inp.value || fallback);
+    };
+    bind('bName', 'pName', 'Seu Nome');
+    bind('bRole', 'pRole', 'Cargo desejado');
+    bind('bContact', 'pContact', 'email@exemplo.com • (11) 99999-9999 • Cidade - UF');
+    bind('bSummary', 'pSummary', 'Seu resumo profissional aparecerá aqui.');
+    bind('bExp', 'pExp', 'Empresa — Cargo (Período)');
+    bind('bEdu', 'pEdu', 'Curso — Instituição (Ano)');
+    bind('bSkills', 'pSkills', 'Liste suas principais competências técnicas e ferramentas.');
+  </script>
+</body>
+</html>
