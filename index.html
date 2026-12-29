@@ -24,7 +24,7 @@
       background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
     }
-    .nav { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .nav { max-width: 1060px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .brand { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
     .brand span { color: var(--accent); }
     .badge { font-size: 0.75rem; font-weight: 600; background: #e8f2fc; color: var(--accent); padding: 3px 9px; border-radius: 999px; }
@@ -34,7 +34,7 @@
       border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; color: var(--muted);
     }
     .tab-btn.active { background: var(--text); color: #fff; }
-    main { max-width: 1040px; margin: 28px auto; padding: 0 20px 64px; }
+    main { max-width: 1060px; margin: 28px auto; padding: 0 20px 64px; }
     .card {
       background: var(--card); border: 1px solid rgba(0,0,0,0.06);
       border-radius: var(--radius); padding: 26px; margin-bottom: 20px;
@@ -48,7 +48,7 @@
       width: 100%; padding: 12px 14px; border: 1px solid var(--border);
       border-radius: 12px; font-size: 0.95rem; background: #fff; color: var(--text);
     }
-    textarea { min-height: 160px; resize: vertical; }
+    textarea { min-height: 155px; resize: vertical; }
     .upload-box {
       border: 1.5px dashed var(--border); border-radius: 14px; padding: 16px;
       background: #fafafa; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -63,11 +63,12 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       background: var(--accent); color: #fff; border: none; padding: 12px 20px;
-      border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 14px;
+      border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn.secondary { background: #e8e8ed; color: var(--text); }
     .btn.secondary:hover { background: #dcdce2; }
+    .btn.success { background: var(--good); }
     .hidden { display: none !important; }
     .score-hero { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
     .circle {
@@ -113,17 +114,18 @@
       <div class="brand">Passa<span>ATS</span> <span class="badge">100% grátis</span></div>
       <nav class="tabs">
         <button class="tab-btn active" data-tab="analise">1. Enviar CV</button>
-        <button class="tab-btn" data-tab="resultado">2. Seu diagnóstico</button>
-        <button class="tab-btn" data-tab="construtor">3. Montar em PDF</button>
+        <button class="tab-btn" data-tab="resultado">2. Diagnóstico & IA</button>
+        <button class="tab-btn" data-tab="construtor">3. PDF prontinho</button>
       </nav>
     </div>
   </header>
 
   <main>
+    <!-- ETAPA 1 -->
     <section id="tab-analise" class="no-print">
       <div class="card">
         <h1>Oi! Vamos dar um up no seu currículo? ✨</h1>
-        <p class="sub">Envie seu currículo em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto aqui embaixo. Sem cadastro, sem cobrança e sem sair do seu navegador.</p>
+        <p class="sub">Envie seu CV em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto abaixo. Sem cadastro, sem cobrança e sem sair do seu navegador.</p>
 
         <div class="upload-box">
           <div>
@@ -141,13 +143,13 @@
 
         <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-top:10px;">
           <input type="checkbox" id="autoAnalyze" checked />
-          Analisar automaticamente assim que o PDF terminar de carregar
+          Analisar automaticamente assim que o PDF carregar
         </label>
 
         <label for="cvText">Texto do currículo (você pode revisar ou editar antes de analisar)</label>
         <textarea id="cvText" placeholder="Seu currículo vai aparecer aqui assim que você subir o PDF — ou cole direto por aqui."></textarea>
 
-        <label for="jobText">Descrição da vaga dos sonhos (opcional)</label>
+        <label for="jobText">Descrição da vaga (opcional — se não colar, o prompt avisa para otimizar pelo cargo)</label>
         <textarea id="jobText" style="min-height: 110px;" placeholder="Cole aqui os requisitos da vaga para comparar palavras-chave."></textarea>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -158,6 +160,7 @@
       </div>
     </section>
 
+    <!-- ETAPA 2 -->
     <section id="tab-resultado" class="hidden no-print">
       <div class="card">
         <div class="score-hero">
@@ -178,18 +181,35 @@
       <div class="card">
         <h2>O que já está legal e onde dá para brilhar mais</h2>
         <div id="issuesBox"></div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-          <button class="btn" id="copyPromptBtn">Copiar prompt pronto para IA</button>
-          <button class="btn secondary" id="goBuilderBtn">Ajustar no Construtor PDF</button>
+      </div>
+
+      <div class="card">
+        <h2>Prompt blindado + Gerador de PDF da resposta da IA</h2>
+        <p class="sub">1) Copie o prompt blindado (ele não pede a vaga de novo e exige formato JSON). 2) Cole a resposta da IA aqui embaixo para montar o CV e baixar o PDF na hora.</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="copyPromptBtn">1. Copiar prompt blindado</button>
+          <button class="btn secondary" id="goBuilderBtn">Abrir Construtor PDF</button>
         </div>
+        <div id="promptStatus" class="status-msg"></div>
+
+        <label for="aiResponseInput">2. Cole aqui a resposta que a IA devolveu</label>
+        <textarea id="aiResponseInput" style="min-height:130px;" placeholder="Cole aqui o JSON ou o texto reescrito pela IA..."></textarea>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn success" id="importAndPdfBtn">Aplicar resposta e baixar PDF</button>
+          <button class="btn secondary" id="applyOnlyBtn">Só aplicar no Construtor</button>
+        </div>
+        <div id="importStatus" class="status-msg"></div>
       </div>
     </section>
 
+    <!-- ETAPA 3 -->
     <section id="tab-construtor">
       <div class="row">
         <div class="card no-print">
-          <h2>Construtor de Currículo limpo</h2>
-          <p class="sub">Preencha os campos ao lado e salve em PDF.</p>
+          <h2>Construtor de Currículo ATS</h2>
+          <p class="sub">Confira os campos e baixe o PDF pronto para enviar.</p>
           <label>Nome completo</label><input type="text" id="bName" placeholder="Seu nome" />
           <label>Cargo / Título profissional</label><input type="text" id="bRole" placeholder="Ex.: Analista de Marketing Sênior" />
           <label>Contatos</label><input type="text" id="bContact" placeholder="email@exemplo.com | (11) 99999-9999 | Cidade - UF" />
@@ -197,7 +217,11 @@
           <label>Experiência profissional</label><textarea id="bExp" style="min-height:130px;"></textarea>
           <label>Formação acadêmica</label><textarea id="bEdu" style="min-height:80px;"></textarea>
           <label>Habilidades e ferramentas</label><textarea id="bSkills" style="min-height:70px;"></textarea>
-          <button class="btn" onclick="window.print()">Salvar / Baixar em PDF</button>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn success" id="downloadPdfBtn">Baixar PDF direto</button>
+            <button class="btn secondary" onclick="window.print()">Imprimir / Salvar PDF</button>
+          </div>
         </div>
 
         <div id="cvPreview">
@@ -214,7 +238,8 @@
     </section>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js)"></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js](https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js)"></script>
   <script>
     const tabs = document.querySelectorAll('.tab-btn');
     const sections = {
@@ -233,24 +258,24 @@
     const fileStatus = document.getElementById('fileStatus');
     const autoAnalyze = document.getElementById('autoAnalyze');
 
-    function setStatus(msg, type = '') {
-      fileStatus.textContent = msg;
-      fileStatus.className = `status-msg ${type}`.trim();
+    function setStatus(el, msg, type = '') {
+      el.textContent = msg;
+      el.className = `status-msg ${type}`.trim();
     }
 
     function ensurePdfJs() {
       return new Promise((resolve, reject) => {
         if (window.pdfjsLib) {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            '[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js)';
           return resolve(window.pdfjsLib);
         }
         const fallback = document.createElement('script');
-        fallback.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+        fallback.src = '[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js)';
         fallback.onload = () => {
           if (!window.pdfjsLib) return reject(new Error('PDF.js indisponível'));
           window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+            '[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js)';
           resolve(window.pdfjsLib);
         };
         fallback.onerror = () => reject(new Error('Falha ao carregar PDF.js'));
@@ -261,50 +286,43 @@
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-
       const nameLower = file.name.toLowerCase();
       const isPdf = file.type === 'application/pdf' || nameLower.endsWith('.pdf');
       const isText = file.type.startsWith('text/') || nameLower.endsWith('.txt') || nameLower.endsWith('.md');
-
       if (!isPdf && !isText) {
-        setStatus('Formato não suportado. Envie um arquivo PDF, TXT ou MD.', 'err');
+        setStatus(fileStatus, 'Formato não suportado. Envie um arquivo PDF, TXT ou MD.', 'err');
         return;
       }
-
       if (!isPdf) {
         cvText.value = await file.text();
-        setStatus(`Pronto! Carregamos "${file.name}".`, 'ok');
+        setStatus(fileStatus, `Pronto! Carregamos "${file.name}".`, 'ok');
         if (autoAnalyze.checked) runAnalysis(true);
         return;
       }
-
       try {
-        setStatus(`Lendo "${file.name}"...`, '');
+        setStatus(fileStatus, `Lendo "${file.name}"...`, '');
         const pdfjsLib = await ensurePdfJs();
         const buffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
-
         let fullText = '';
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
           const content = await page.getTextContent();
           const pageText = content.items.map(item => item.str || '').join(' ');
-          fullText += `\n--- Página ${pageNum} ---\n${pageText.replace(/\s+/g, ' ').trim()}\n`;
+          fullText += `\n--- Página ${p} ---\n${pageText.replace(/\s+/g, ' ').trim()}\n`;
         }
-
         const cleaned = fullText.trim();
         const plainOnly = cleaned.replace(/---\s*Página\s*\d+\s*---/g, '').trim();
         if (plainOnly.length < 20) {
-          setStatus('Esse PDF parece ser imagem/escaneado (sem texto selecionável). Cole o texto manualmente abaixo.', 'err');
+          setStatus(fileStatus, 'Esse PDF parece ser imagem/escaneado. Cole o texto manualmente abaixo.', 'err');
           return;
         }
-
         cvText.value = cleaned;
-        setStatus(`Sucesso! Extraímos ${pdf.numPages} página(s) de "${file.name}".`, 'ok');
+        setStatus(fileStatus, `Sucesso! Extraímos ${pdf.numPages} página(s) de "${file.name}".`, 'ok');
         if (autoAnalyze.checked) runAnalysis(true);
       } catch (err) {
         console.error(err);
-        setStatus('Não deu para ler esse PDF no navegador. Verifique sua conexão ou cole o texto abaixo.', 'err');
+        setStatus(fileStatus, 'Não deu para ler esse PDF no navegador. Tente colar o texto abaixo.', 'err');
       }
     });
 
@@ -405,26 +423,37 @@
       runAnalysis(false);
     });
 
+    // Prompt blindado
     document.getElementById('copyPromptBtn').addEventListener('click', () => {
-      if (!lastAnalysis) return;
-      const prompt = `Reescreva meu currículo abaixo para ATS, destacando métricas e encaixando: ${lastAnalysis.missingKw.join(', ')}.\n\nCURRÍCULO:\n${lastAnalysis.cv}\n\nVAGA:\n${lastAnalysis.job}`;
-      navigator.clipboard.writeText(prompt);
-      alert('Prompt copiado!');
-    });
-    document.getElementById('goBuilderBtn').addEventListener('click', () => showTab('construtor'));
+      const cv = cvText.value.trim();
+      const job = document.getElementById('jobText').value.trim();
+      const kw = (lastAnalysis?.missingKw || []).join(', ') || 'termos essenciais da área';
+      if (cv.length < 25) {
+        setStatus(document.getElementById('promptStatus'), 'Cole ou envie o currículo na etapa 1 primeiro.', 'err');
+        return;
+      }
+      const jobBlock = job || 'Não informada — otimize para o cargo principal do currículo e compatibilidade ATS.';
+      const prompt = `Você é um especialista em ATS e recrutamento. Reescreva o currículo abaixo em português natural, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
 
-    const bind = (inputId, previewId, fallback) => {
-      const inp = document.getElementById(inputId);
-      const out = document.getElementById(previewId);
-      inp.addEventListener('input', () => out.textContent = inp.value || fallback);
-    };
-    bind('bName', 'pName', 'Seu nome');
-    bind('bRole', 'pRole', 'Cargo desejado');
-    bind('bContact', 'pContact', 'email@exemplo.com • (11) 99999-9999 • Cidade - UF');
-    bind('bSummary', 'pSummary', 'Seu resumo profissional aparece aqui em tempo real.');
-    bind('bExp', 'pExp', 'Empresa — Cargo (Período)');
-    bind('bEdu', 'pEdu', 'Curso — Instituição (Ano)');
-    bind('bSkills', 'pSkills', 'Liste suas principais competências e ferramentas.');
-  </script>
-</body>
-</html>
+Regras obrigatórias:
+1. Não invente métricas, cargos, empresas ou datas que não estejam no currículo.
+2. Use verbos de ação no início dos tópicos e preserve números reais.
+3. Incorpore naturalmente estas palavras-chave quando fizer sentido: ${kw}.
+4. Estrutura simples, sem colunas ou tabelas complexas.
+5. Responda APENAS com um JSON válido neste formato exato:
+{"nome":"","cargo":"","contato":"","resumo":"","experiencia":"","formacao":"","habilidades":""}
+
+VAGA:
+${jobBlock}
+
+CURRÍCULO:
+${cv}`;
+      navigator.clipboard.writeText(prompt);
+      setStatus(document.getElementById('promptStatus'), 'Prompt blindado copiado! Cole na IA e depois traga a resposta para o campo 2.', 'ok');
+    });
+
+    // Parser da resposta da IA -> Construtor
+    const fields = {
+      name: [document.getElementById('bName'), document.getElementById('pName'), 'Seu nome'],
+      role: [document.getElementById('bRole'), document.getElementById('pRole'), 'Cargo desejado'],
+      contact: [document.getElementById('bContact'), document.getElementById('pContact'), 'email@exemplo.com • (11) 99999-9999 • Cidade
