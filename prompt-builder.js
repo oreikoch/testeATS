@@ -1,27 +1,27 @@
 export function buildAuditPrompt({ cv, job, targetRole, audit, domFallback }) {
   const isComVaga = audit ? audit.mode === 'com_vaga' : Boolean(job && job.trim().length >= 25);
-  const score = audit?.total ?? domFallback.score;
+  const score = audit?.total ?? domFallback?.score ?? '--';
   const role = (targetRole || audit?.targetRole || '').trim() || 'definido no próprio currículo';
 
-  const criteriaText = (audit?.criteria?.map(([n, v, max]) => `${n}: ${v}/${max}`) || domFallback.criteria).join(' | ') || 'não calculados';
-  const rawIssues = (audit?.issues?.map((i) => i.msg) || domFallback.issues)
+  const criteriaText = (audit?.criteria?.map(([n, v, max]) => `${n}: ${v}/${max}`) || domFallback?.criteria || []).join(' | ') || 'não calculados';
+  const rawIssues = (audit?.issues?.map((i) => i.msg) || domFallback?.issues || [])
     .filter((msg) => !msg.toLowerCase().includes('modo auditoria geral'));
 
   const issuesBlock = rawIssues.length
     ? rawIssues.map((m) => `- ${m}`).join('\n')
-    : '- Revisar clareza, estrutura ATS e verbos de ação.';
+    : '- Rever clareza, estrutura ATS e verbos de ação.';
 
   const modeInstruction = isComVaga
     ? `MODO: Otimização para vaga específica.
 VAGA:
 ${job.trim()}
-Termos da vaga ausentes no CV (use apenas se forem verdadeiros para o candidato): ${(audit?.missingKw || domFallback.missingKw || []).join(', ') || 'nenhum'}.`
+Termos da vaga ausentes no CV (use apenas se forem verdadeiros para o candidato): ${(audit?.missingKw || domFallback?.missingKw || []).join(', ') || 'nenhum'}.`
     : `MODO: Currículo-mestre (ATS-ready, sem vaga colada).
 Direcione o título e o resumo para: ${role}.
 Termos recorrentes do próprio CV: ${(audit?.cvTerms || []).join(', ') || 'extrair do texto'}.
 NÃO invente requisitos de vaga inexistente.`;
 
-  return `Você é um auditor sênior de ATS e recrutamento. Reescreva o currículo abaixo em português claro e objetivo, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
+  return `É um auditor sénior de ATS e recrutamento. Reescreva o currículo abaixo em português claro e objetivo, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
 
 Auditoria objetiva do CV atual:
 - Score de prontidão: ${score}/100 (${criteriaText})
@@ -39,4 +39,19 @@ Regras anti-alucinação (obrigatórias):
 
 CURRÍCULO ORIGINAL:
 ${cv}`;
+}
+
+export function buildDiagnosticPrompt(params = {}) {
+  return buildAuditPrompt({
+    cv: params.cv || '',
+    job: params.job || '',
+    targetRole: params.targetRole || '',
+    audit: params.audit || null,
+    domFallback: params.domFallback || {
+      score: params.score ?? '--',
+      criteria: params.criteria || [],
+      issues: params.issues || [],
+      missingKw: params.missingKw || []
+    }
+  });
 }
