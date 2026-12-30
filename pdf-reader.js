@@ -1,46 +1,62 @@
-const PDFJS_MAIN_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKERS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+const PDFJS_SOURCES = [
+  {
+    lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  },
+  {
+    lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+  }
 ];
 
 function loadScript(src) {
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) return resolve();
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error(`Falha ao carregar ${src}`));
-    document.head.appendChild(s);
+    const existing = [...document.scripts].find((s) => s.src === src);
+    if (existing && window.pdfjsLib) return resolve(window.pdfjsLib);
+
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => (window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('pdfjsLib ausente')));
+    script.onerror = () => reject(new Error(`bloqueado/falhou: ${src}`));
+    document.head.appendChild(script);
   });
 }
 
-async function ensurePdfJs() {
-  if (!window.pdfjsLib) {
-    await loadScript(PDFJS_MAIN_CDN);
-  }
-  if (!window.pdfjsLib) {
-    throw new Error('Biblioteca PDF.js não carregou.');
-  }
-  return window.pdfjsLib;
-}
+async function getPdfDocument(bytes, onProgress) {
+  const errors = [];
 
-async function openPdfWithWorkerFallback(pdfjsLib, data) {
-  for (const workerUrl of PDFJS_WORKERS) {
+  for (const src of PDFJS_SOURCES) {
     try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-      return await pdfjsLib.getDocument({ data }).promise;
-    } catch (_) {
-      // Tenta o próximo worker
+      onProgress?.('Carregando leitor de PDF...');
+      const pdfjsLib = window.pdfjsLib || (await loadScript(src.lib));
+      pdfjsLib.GlobalWorkerOptions.workerSrc = src.worker;
+      return await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+    } catch (err) {
+      errors.push(err?.message || String(err));
     }
   }
-  // Último recurso: desativa worker se o navegador bloquear scripts externos de worker
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-  return pdfjsLib.getDocument({ data, disableWorker: true }).promise;
+
+  if (window.pdfjsLib) {
+    try {
+      onProgress?.('Tentando leitura sem worker...');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+      return await window.pdfjsLib.getDocument({
+        data: bytes.slice(0),
+        disableWorker: true,
+        isEvalSupported: false
+      }).promise;
+    } catch (err) {
+      errors.push(`sem-worker: ${err?.message || String(err)}`);
+    }
+  }
+
+  throw new Error(`Não foi possível abrir o PDF (${errors.join(' | ')})`);
 }
 
 export async function extractCvFromFile(file, onProgress) {
+  if (!file) throw new Error('Nenhum arquivo selecionado.');
+
   const nameLower = file.name.toLowerCase();
   const isPdf = file.type === 'application/pdf' || nameLower.endsWith('.pdf');
   const isText =
@@ -57,20 +73,28 @@ export async function extractCvFromFile(file, onProgress) {
     return { text, pages: 1, type: 'text' };
   }
 
-  onProgress?.(`Lendo PDF "${file.name}"...`);
-  const pdfjsLib = await ensurePdfJs();
   const buffer = await file.arrayBuffer();
-  const pdf = await openPdfWithWorkerFallback(pdfjsLib, new Uint8Array(buffer));
+  const bytes = new Uint8Array(buffer);
+
+  // Confirma assinatura mínima de PDF (%PDF-)
+  const header = String.fromCharCode(...bytes.slice(0, 5));
+  if (header !== '%PDF-') {
+    throw new Error('O arquivo selecionado não parece ser um PDF válido.');
+  }
+
+  const pdf = await getPdfDocument(bytes, onProgress);
 
   let fullText = '';
   for (let p = 1; p <= pdf.numPages; p++) {
+    onProgress?.(`Extraindo página ${p} de ${pdf.numPages}...`);
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
     const pageText = content.items
-      .map((item) => ('str' in item ? item.str : ''))
+      .map((item) => (typeof item.str === 'string' ? item.str : ''))
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim();
+
     if (pageText) {
       fullText += `\n--- Página ${p} ---\n${pageText}\n`;
     }
@@ -78,9 +102,10 @@ export async function extractCvFromFile(file, onProgress) {
 
   const cleaned = fullText.trim();
   const plainOnly = cleaned.replace(/---\s*Página\s*\d+\s*---/g, '').trim();
+
   if (plainOnly.length < 20) {
     throw new Error(
-      'Esse PDF não tem texto selecionável (provavelmente imagem/escaneado). Cole o texto do currículo abaixo.'
+      'PDF sem camada de texto (provavelmente imagem/Canva exportado como imagem). Cole o texto abaixo.'
     );
   }
 
