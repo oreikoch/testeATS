@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PassaATS — Auditoria &amp; Reescrita de Currículo</title>
+  <title>PassaATS — Auditoria &amp; Prompt para IA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
           <span class="brand-mark" aria-hidden="true"></span>
           <span>Passa<strong>ATS</strong></span>
         </div>
-        <span class="trust-chip">100% local • Sem cadastro</span>
+        <span class="trust-chip">100% local • Sem registo</span>
       </div>
 
       <nav class="tabs" aria-label="Etapas do PassaATS">
@@ -25,10 +25,10 @@
           <span class="step-num">01</span> Envio
         </button>
         <button type="button" class="tab-btn" data-tab="resultado">
-          <span class="step-num">02</span> Diagnóstico &amp; IA
+          <span class="step-num">02</span> Diagnóstico &amp; Prompt
         </button>
         <button type="button" class="tab-btn" data-tab="construtor">
-          <span class="step-num">03</span> PDF Final
+          <span class="step-num">03</span> Conferência
         </button>
       </nav>
     </div>
@@ -41,13 +41,13 @@
         <div class="eyebrow">Auditoria objetiva • Com ou sem vaga</div>
         <h1>Currículo claro para humanos. Estruturado para ATS.</h1>
         <p class="sub">
-          Envie seu CV em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto.
-          Avaliamos estrutura, evidências e aderência sem chutes forçados de área.
+          Envie o seu CV em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto.
+          Avaliamos estrutura, evidências e aderência sem palpites forçados de área.
         </p>
 
         <div class="upload-box">
           <div class="upload-copy">
-            <label for="fileInput" class="upload-title">Importar arquivo de currículo</label>
+            <label for="fileInput" class="upload-title">Importar ficheiro de currículo</label>
             <div class="muted-sm">PDF com texto selecionável, TXT ou MD. Processamento no seu navegador.</div>
             <div class="formats">
               <span class="fmt">PDF</span>
@@ -76,11 +76,11 @@
         <textarea id="cvText" placeholder="O texto extraído do seu PDF aparece aqui — ou cole o currículo diretamente."></textarea>
 
         <label for="jobText">Descrição da vaga (opcional)</label>
-        <textarea id="jobText" class="short-ta" placeholder="Se não colar a vaga, o PassaATS ativa o Modo Auditoria Geral (sem inventar match)."></textarea>
+        <textarea id="jobText" class="short-ta" placeholder="Se não colar a vaga, o PassaATS ativa o Modo Auditoria Geral (sem inventar correspondência)."></textarea>
 
         <div class="actions">
           <button type="button" class="btn primary" id="analyzeBtn">Executar auditoria</button>
-          <span class="hint-inline">Leva menos de 1 segundo</span>
+          <span class="hint-inline">Demora menos de 1 segundo</span>
         </div>
         <div id="analyzeStatus" class="status-msg"></div>
       </div>
@@ -96,7 +96,7 @@
               <span class="pill mode-pill" id="modeBadge">Modo: --</span>
               <span class="pill scope-pill" id="scopeBadge">Escopo: --</span>
             </div>
-            <h2 id="scoreTitle">Aguardando análise</h2>
+            <h2 id="scoreTitle">A aguardar análise</h2>
             <p class="sub" id="scoreSubtitle" style="margin:0;"></p>
           </div>
         </div>
@@ -118,26 +118,25 @@
       <div class="card prompt-card">
         <div class="card-head">
           <div>
-            <h2>Reescrita guiada por IA + PDF</h2>
+            <h2>Prompt para a IA gerar o PDF ATS</h2>
             <p class="sub" style="margin:0;">
-              O prompt embute a auditoria real, proíbe inventar dados e marca lacunas com <code>[PREENCHER DADO]</code>.
+              Usa apenas os dados reais do seu CV (sem <code>[PREENCHER DADO]</code>) e pede para a IA criar o ficheiro em PDF.
             </p>
           </div>
-          <span class="pill scope-pill">Anti-alucinação</span>
+          <span class="pill scope-pill">Fiel aos dados</span>
         </div>
 
         <div class="actions">
-          <button type="button" class="btn primary" id="copyPromptBtn">1. Copiar prompt auditado</button>
-          <button type="button" class="btn secondary" id="goBuilderBtn">Ir para o Construtor</button>
+          <button type="button" class="btn primary" id="copyPromptBtn">Copiar prompt com auditoria</button>
+          <button type="button" class="btn secondary" id="goBuilderBtn">Abrir conferência</button>
         </div>
         <div id="promptStatus" class="status-msg"></div>
 
-        <label for="aiResponseInput">2. Cole a resposta JSON (ou texto) retornada pela IA</label>
-        <textarea id="aiResponseInput" class="med-ta" placeholder='{"nome":"","cargo":"","contato":"","resumo":"","experiencia":"","formacao":"","habilidades":""}'></textarea>
+        <label for="aiResponseInput">Opcional: cole a resposta da IA apenas para conferir no ecrã</label>
+        <textarea id="aiResponseInput" class="med-ta" placeholder="Cole aqui se quiser rever o texto que a IA devolveu..."></textarea>
 
         <div class="actions">
-          <button type="button" class="btn success" id="importAndPdfBtn">Aplicar e baixar PDF</button>
-          <button type="button" class="btn secondary" id="applyOnlyBtn">Apenas preencher Construtor</button>
+          <button type="button" class="btn secondary" id="applyOnlyBtn">Carregar na conferência</button>
         </div>
         <div id="importStatus" class="status-msg"></div>
       </div>
@@ -147,21 +146,19 @@
     <section id="tab-construtor">
       <div class="builder-grid">
         <div class="card no-print">
-          <h2>Editor do currículo</h2>
-          <p class="sub">Revise os campos antes de exportar em A4.</p>
-          <div id="placeholderAlert" class="alert-box hidden"></div>
+          <h2>Conferência rápida</h2>
+          <p class="sub">O PDF final é gerado pela IA a partir do prompt. Aqui apenas confere como ficariam os blocos.</p>
 
           <label for="bName">Nome completo</label><input type="text" id="bName" />
           <label for="bRole">Cargo</label><input type="text" id="bRole" />
-          <label for="bContact">Contatos</label><input type="text" id="bContact" />
+          <label for="bContact">Contactos</label><input type="text" id="bContact" />
           <label for="bSummary">Resumo profissional</label><textarea id="bSummary" class="mini-ta"></textarea>
           <label for="bExp">Experiência</label><textarea id="bExp" class="med-ta"></textarea>
           <label for="bEdu">Formação</label><textarea id="bEdu" class="mini-ta"></textarea>
           <label for="bSkills">Habilidades &amp; ferramentas</label><textarea id="bSkills" class="mini-ta"></textarea>
 
           <div class="actions">
-            <button type="button" class="btn success" id="downloadPdfBtn">Baixar PDF (A4)</button>
-            <button type="button" class="btn secondary" id="printPdfBtn">Imprimir / Salvar</button>
+            <button type="button" class="btn secondary" id="printPdfBtn">Imprimir conferência</button>
           </div>
         </div>
 
@@ -174,7 +171,7 @@
             </div>
             <h4>Resumo</h4><p id="pSummary"></p>
             <h4>Experiência Profissional</h4><pre id="pExp"></pre>
-            <h4>Formação Acadêmica</h4><pre id="pEdu"></pre>
+            <h4>Formação Académica</h4><pre id="pEdu"></pre>
             <h4>Habilidades e Ferramentas</h4><p id="pSkills"></p>
           </div>
         </div>
@@ -183,7 +180,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
