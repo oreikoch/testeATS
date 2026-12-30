@@ -3,17 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PassaATS — Raio-X amigável de currículo</title>
+  <title>PassaATS — Auditoria &amp; Reescrita de Currículo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="no-print">
     <div class="nav">
-      <div class="brand">Passa<span>ATS</span> <span class="badge">Modular • Grátis</span></div>
-      <nav class="tabs">
-        <button type="button" class="tab-btn active" data-tab="analise">1. Enviar CV</button>
-        <button type="button" class="tab-btn" data-tab="resultado">2. Diagnóstico &amp; IA</button>
-        <button type="button" class="tab-btn" data-tab="construtor">3. PDF prontinho</button>
+      <div class="brand-wrap">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Passa<strong>ATS</strong></span>
+        </div>
+        <span class="trust-chip">100% local • Sem cadastro</span>
+      </div>
+
+      <nav class="tabs" aria-label="Etapas do PassaATS">
+        <button type="button" class="tab-btn active" data-tab="analise">
+          <span class="step-num">01</span> Envio
+        </button>
+        <button type="button" class="tab-btn" data-tab="resultado">
+          <span class="step-num">02</span> Diagnóstico &amp; IA
+        </button>
+        <button type="button" class="tab-btn" data-tab="construtor">
+          <span class="step-num">03</span> PDF Final
+        </button>
       </nav>
     </div>
   </header>
@@ -21,14 +37,18 @@
   <main>
     <!-- ETAPA 1 -->
     <section id="tab-analise" class="no-print">
-      <div class="card">
-        <h1>Oi! Vamos dar um up no seu currículo? ✨</h1>
-        <p class="sub">Envie seu CV em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto abaixo. Sem cadastro e sem sair do navegador.</p>
+      <div class="hero-card card">
+        <div class="eyebrow">Auditoria objetiva • Com ou sem vaga</div>
+        <h1>Currículo claro para humanos. Estruturado para ATS.</h1>
+        <p class="sub">
+          Envie seu CV em <strong>PDF</strong>, <strong>TXT</strong> ou <strong>MD</strong> — ou cole o texto.
+          Avaliamos estrutura, evidências e aderência sem chutes forçados de área.
+        </p>
 
         <div class="upload-box">
-          <div>
-            <label for="fileInput" style="margin:0 0 4px;">Escolher arquivo de currículo</label>
-            <div class="muted-sm">PDF com texto selecionável, TXT ou MD.</div>
+          <div class="upload-copy">
+            <label for="fileInput" class="upload-title">Importar arquivo de currículo</label>
+            <div class="muted-sm">PDF com texto selecionável, TXT ou MD. Processamento no seu navegador.</div>
             <div class="formats">
               <span class="fmt">PDF</span>
               <span class="fmt">TXT</span>
@@ -41,32 +61,26 @@
 
         <div class="row-2">
           <div>
-            <label for="areaSelect">Área do currículo (para o diagnóstico mudar por perfil)</label>
-            <select id="areaSelect">
-              <option value="auto">Detectar automaticamente</option>
-              <option value="marketing">Marketing &amp; Conteúdo</option>
-              <option value="tech">Tecnologia &amp; Dados</option>
-              <option value="vendas">Comercial &amp; CS</option>
-              <option value="operacoes">Operações, RH &amp; Adm</option>
-              <option value="geral">Geral</option>
-            </select>
+            <label for="targetRoleInput">Cargo-alvo (opcional)</label>
+            <input type="text" id="targetRoleInput" placeholder="Ex.: Analista de Marketing Sênior, Product Designer..." />
           </div>
           <div class="check-wrap">
             <label class="checkbox-label">
               <input type="checkbox" id="autoAnalyze" checked />
-              Analisar automaticamente após ler o arquivo
+              Analisar automaticamente após importar
             </label>
           </div>
         </div>
 
         <label for="cvText">Texto do currículo</label>
-        <textarea id="cvText" placeholder="Seu currículo vai aparecer aqui após subir o PDF — ou cole direto por aqui."></textarea>
+        <textarea id="cvText" placeholder="O texto extraído do seu PDF aparece aqui — ou cole o currículo diretamente."></textarea>
 
         <label for="jobText">Descrição da vaga (opcional)</label>
-        <textarea id="jobText" class="short-ta" placeholder="Cole os requisitos da vaga para comparar palavras-chave."></textarea>
+        <textarea id="jobText" class="short-ta" placeholder="Se não colar a vaga, o PassaATS ativa o Modo Auditoria Geral (sem inventar match)."></textarea>
 
         <div class="actions">
-          <button type="button" class="btn" id="analyzeBtn">Fazer análise amigável</button>
+          <button type="button" class="btn primary" id="analyzeBtn">Executar auditoria</button>
+          <span class="hint-inline">Leva menos de 1 segundo</span>
         </div>
         <div id="analyzeStatus" class="status-msg"></div>
       </div>
@@ -74,11 +88,14 @@
 
     <!-- ETAPA 2 -->
     <section id="tab-resultado" class="hidden no-print">
-      <div class="card">
+      <div class="card score-card">
         <div class="score-hero">
-          <div class="circle" id="scoreCircle">--</div>
-          <div>
-            <div class="pill area-pill" id="areaBadge">Área: --</div>
+          <div class="circle" id="scoreCircle" aria-label="Nota ATS">--</div>
+          <div class="score-meta">
+            <div class="mode-row">
+              <span class="pill mode-pill" id="modeBadge">Modo: --</span>
+              <span class="pill scope-pill" id="scopeBadge">Escopo: --</span>
+            </div>
             <h2 id="scoreTitle">Aguardando análise</h2>
             <p class="sub" id="scoreSubtitle" style="margin:0;"></p>
           </div>
@@ -86,32 +103,41 @@
         <div class="bars" id="criteriaBars"></div>
       </div>
 
-      <div class="card">
-        <h2>Palavras-chave da vaga &amp; sinais da área</h2>
-        <div id="keywordBox"></div>
+      <div class="row">
+        <div class="card">
+          <h2 id="keywordTitle">Aderência &amp; termos-chave</h2>
+          <div id="keywordBox"></div>
+        </div>
+
+        <div class="card">
+          <h2>Auditoria objetiva</h2>
+          <div id="issuesBox"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>O que já está legal e onde dá para brilhar mais</h2>
-        <div id="issuesBox"></div>
-      </div>
-
-      <div class="card">
-        <h2>Prompt blindado com o diagnóstico + Gerador de PDF</h2>
-        <p class="sub">O prompt já puxa a nota, os critérios fracos, os alertas reais daquele CV e as palavras-chave faltantes.</p>
+      <div class="card prompt-card">
+        <div class="card-head">
+          <div>
+            <h2>Reescrita guiada por IA + PDF</h2>
+            <p class="sub" style="margin:0;">
+              O prompt embute a auditoria real, proíbe inventar dados e marca lacunas com <code>[PREENCHER DADO]</code>.
+            </p>
+          </div>
+          <span class="pill scope-pill">Anti-alucinação</span>
+        </div>
 
         <div class="actions">
-          <button type="button" class="btn" id="copyPromptBtn">1. Copiar prompt com diagnóstico</button>
-          <button type="button" class="btn secondary" id="goBuilderBtn">Abrir Construtor PDF</button>
+          <button type="button" class="btn primary" id="copyPromptBtn">1. Copiar prompt auditado</button>
+          <button type="button" class="btn secondary" id="goBuilderBtn">Ir para o Construtor</button>
         </div>
         <div id="promptStatus" class="status-msg"></div>
 
-        <label for="aiResponseInput">2. Cole aqui a resposta que a IA devolveu</label>
-        <textarea id="aiResponseInput" class="med-ta" placeholder="Cole o JSON ou o texto reescrito pela IA..."></textarea>
+        <label for="aiResponseInput">2. Cole a resposta JSON (ou texto) retornada pela IA</label>
+        <textarea id="aiResponseInput" class="med-ta" placeholder='{"nome":"","cargo":"","contato":"","resumo":"","experiencia":"","formacao":"","habilidades":""}'></textarea>
 
         <div class="actions">
-          <button type="button" class="btn success" id="importAndPdfBtn">Aplicar resposta e baixar PDF</button>
-          <button type="button" class="btn secondary" id="applyOnlyBtn">Só aplicar no Construtor</button>
+          <button type="button" class="btn success" id="importAndPdfBtn">Aplicar e baixar PDF</button>
+          <button type="button" class="btn secondary" id="applyOnlyBtn">Apenas preencher Construtor</button>
         </div>
         <div id="importStatus" class="status-msg"></div>
       </div>
@@ -119,31 +145,38 @@
 
     <!-- ETAPA 3 -->
     <section id="tab-construtor">
-      <div class="row">
+      <div class="builder-grid">
         <div class="card no-print">
-          <h2>Construtor de Currículo ATS</h2>
-          <p class="sub">Confira os campos e baixe o PDF pronto para enviar.</p>
+          <h2>Editor do currículo</h2>
+          <p class="sub">Revise os campos antes de exportar em A4.</p>
+          <div id="placeholderAlert" class="alert-box hidden"></div>
+
           <label for="bName">Nome completo</label><input type="text" id="bName" />
           <label for="bRole">Cargo</label><input type="text" id="bRole" />
           <label for="bContact">Contatos</label><input type="text" id="bContact" />
-          <label for="bSummary">Resumo</label><textarea id="bSummary" class="mini-ta"></textarea>
+          <label for="bSummary">Resumo profissional</label><textarea id="bSummary" class="mini-ta"></textarea>
           <label for="bExp">Experiência</label><textarea id="bExp" class="med-ta"></textarea>
           <label for="bEdu">Formação</label><textarea id="bEdu" class="mini-ta"></textarea>
-          <label for="bSkills">Habilidades</label><textarea id="bSkills" class="mini-ta"></textarea>
+          <label for="bSkills">Habilidades &amp; ferramentas</label><textarea id="bSkills" class="mini-ta"></textarea>
+
           <div class="actions">
-            <button type="button" class="btn success" id="downloadPdfBtn">Baixar PDF direto</button>
-            <button type="button" class="btn secondary" id="printPdfBtn">Imprimir / Salvar PDF</button>
+            <button type="button" class="btn success" id="downloadPdfBtn">Baixar PDF (A4)</button>
+            <button type="button" class="btn secondary" id="printPdfBtn">Imprimir / Salvar</button>
           </div>
         </div>
 
-        <div id="cvPreview">
-          <h3 id="pName">Seu nome</h3>
-          <div id="pRole" class="cv-role">Cargo desejado</div>
-          <div class="meta" id="pContact">email@exemplo.com • (11) 99999-9999</div>
-          <h4>Resumo</h4><p id="pSummary"></p>
-          <h4>Experiência Profissional</h4><pre id="pExp"></pre>
-          <h4>Formação Acadêmica</h4><pre id="pEdu"></pre>
-          <h4>Habilidades e Ferramentas</h4><p id="pSkills"></p>
+        <div class="preview-wrap">
+          <div id="cvPreview">
+            <div class="cv-header">
+              <h3 id="pName">Seu nome</h3>
+              <div id="pRole" class="cv-role">Cargo desejado</div>
+              <div class="meta" id="pContact">email@exemplo.com • (11) 99999-9999</div>
+            </div>
+            <h4>Resumo</h4><p id="pSummary"></p>
+            <h4>Experiência Profissional</h4><pre id="pExp"></pre>
+            <h4>Formação Acadêmica</h4><pre id="pEdu"></pre>
+            <h4>Habilidades e Ferramentas</h4><p id="pSkills"></p>
+          </div>
         </div>
       </div>
     </section>

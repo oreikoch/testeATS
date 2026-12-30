@@ -1,44 +1,42 @@
-export function buildDiagnosticPrompt({ cv, job, analysis, domFallback }) {
-  const score = analysis?.total ?? domFallback.score;
-  const areaLabel = analysis?.areaLabel ?? domFallback.areaLabel;
-  const criteriaList = (analysis?.criteria?.map(([n, v]) => `${n}: ${v}/20`) || domFallback.criteria).join(' | ') || 'não calculados';
-  const missingKw = analysis?.missingKw?.length ? analysis.missingKw : domFallback.missingKw;
-  const signals = analysis?.areaSignalsFound?.length ? analysis.areaSignalsFound.join(', ') : 'termos principais da área';
+export function buildAuditPrompt({ cv, job, targetRole, audit, domFallback }) {
+  const isComVaga = audit ? audit.mode === 'com_vaga' : Boolean(job && job.trim().length >= 25);
+  const score = audit?.total ?? domFallback.score;
+  const role = (targetRole || audit?.targetRole || '').trim() || 'definido no próprio currículo';
 
-  const rawIssues = (analysis?.issues?.map((i) => i.msg) || domFallback.issues)
-    .filter((msg) => !msg.toLowerCase().includes('dica extra: cole a vaga'));
+  const criteriaText = (audit?.criteria?.map(([n, v, max]) => `${n}: ${v}/${max}`) || domFallback.criteria).join(' | ') || 'não calculados';
+  const rawIssues = (audit?.issues?.map((i) => i.msg) || domFallback.issues)
+    .filter((msg) => !msg.toLowerCase().includes('modo auditoria geral'));
 
-  const jobBlock = job?.trim()
-    ? job.trim()
-    : `Não informada — otimize para o cargo principal e aderência ATS em ${areaLabel}.`;
-
-  const diagBlock = rawIssues.length
+  const issuesBlock = rawIssues.length
     ? rawIssues.map((m) => `- ${m}`).join('\n')
-    : '- Corrigir verbos de ação, clareza e aderência ATS.';
+    : '- Revisar clareza, estrutura ATS e verbos de ação.';
 
-  const kwLine = missingKw.length
-    ? missingKw.join(', ')
-    : `nenhuma listada (priorize sinais de ${areaLabel}: ${signals})`;
+  const modeInstruction = isComVaga
+    ? `MODO: Otimização para vaga específica.
+VAGA:
+${job.trim()}
+Termos da vaga ausentes no CV (use apenas se forem verdadeiros para o candidato): ${(audit?.missingKw || domFallback.missingKw || []).join(', ') || 'nenhum'}.`
+    : `MODO: Currículo-mestre (ATS-ready, sem vaga colada).
+Direcione o título e o resumo para: ${role}.
+Termos recorrentes do próprio CV: ${(audit?.cvTerms || []).join(', ') || 'extrair do texto'}.
+NÃO invente requisitos de vaga inexistente.`;
 
-  return `Você é um especialista em ATS e recrutamento. Reescreva o currículo abaixo em português natural, corrigindo TODOS os pontos do diagnóstico, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
+  return `Você é um auditor sênior de ATS e recrutamento. Reescreva o currículo abaixo em português claro e objetivo, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
 
-Diagnóstico atual do CV:
-- Área detectada/selecionada: ${areaLabel}
-- Nota ATS: ${score}/100 (${criteriaList})
-- Pontos a corrigir:
-${diagBlock}
-- Palavras-chave faltantes para encaixar com naturalidade: ${kwLine}
+Auditoria objetiva do CV atual:
+- Score de prontidão: ${score}/100 (${criteriaText})
+- Pontos identificados:
+${issuesBlock}
 
-Regras obrigatórias:
-1. Não invente métricas, cargos, empresas ou datas que não estejam no currículo.
-2. Abra os tópicos de experiência com verbos de ação fortes e preserve números reais.
-3. Estrutura simples, sem colunas, tabelas complexas ou gráficos.
+${modeInstruction}
+
+Regras anti-alucinação (obrigatórias):
+1. NUNCA invente empresas, cargos, datas, certificações ou métricas.
+2. Onde faltarem números ou evidências verificáveis, escreva exatamente [PREENCHER DADO].
+3. Use estrutura simples (sem colunas, tabelas complexas ou gráficos).
 4. Responda APENAS com um JSON válido neste formato exato:
 {"nome":"","cargo":"","contato":"","resumo":"","experiencia":"","formacao":"","habilidades":""}
 
-VAGA:
-${jobBlock}
-
-CURRÍCULO:
+CURRÍCULO ORIGINAL:
 ${cv}`;
 }
