@@ -1,7 +1,7 @@
 import { extractCvFromFile } from './pdf-reader.js';
 import { analyzeCvFiel } from './ats-engine.js';
 import { buildAuditPrompt } from './prompt-builder.js';
-import { parseAiResponse, downloadPreviewAsPdf } from './pdf-exporter.js';
+import { parseAiResponse, renderCvPreview } from './pdf-exporter.js';
 
 const el = {
   fileInput: document.getElementById('fileInput'),
@@ -25,13 +25,9 @@ const el = {
   goBuilderBtn: document.getElementById('goBuilderBtn'),
   promptStatus: document.getElementById('promptStatus'),
   aiResponseInput: document.getElementById('aiResponseInput'),
-  importAndPdfBtn: document.getElementById('importAndPdfBtn'),
   applyOnlyBtn: document.getElementById('applyOnlyBtn'),
   importStatus: document.getElementById('importStatus'),
-  placeholderAlert: document.getElementById('placeholderAlert'),
-  downloadPdfBtn: document.getElementById('downloadPdfBtn'),
-  printPdfBtn: document.getElementById('printPdfBtn'),
-  cvPreview: document.getElementById('cvPreview')
+  printPdfBtn: document.getElementById('printPdfBtn')
 };
 
 const builderFields = {
@@ -59,20 +55,6 @@ function showTab(name) {
   document.querySelectorAll('main > section').forEach((sec) =>
     sec.classList.toggle('hidden', sec.id !== `tab-${name}`)
   );
-}
-
-function checkPlaceholders() {
-  if (!el.placeholderAlert) return;
-  const combined = Object.values(builderFields)
-    .map(([inp]) => inp?.value ?? '')
-    .join('\n');
-  const matches = combined.match(/\[PREENCHER DADO\]/gi) || [];
-  if (matches.length > 0) {
-    el.placeholderAlert.textContent = `Atenção: existem ${matches.length} marcação(ões) [PREENCHER DADO] no currículo. Revise antes de enviar para recrutadores.`;
-    el.placeholderAlert.classList.remove('hidden');
-  } else {
-    el.placeholderAlert.classList.add('hidden');
-  }
 }
 
 function readDomFallback() {
@@ -141,7 +123,7 @@ function runAnalysis(fromUpload = false) {
       el.keywordTitle.textContent = 'Termos recorrentes do seu próprio CV (sem vaga)';
       el.keywordBox.innerHTML = `
         <p class="sub" style="margin:0 0 8px;">Sem anúncio colado, não calculamos match falso. Estes são os termos mais repetidos no texto:</p>
-        ${audit.cvTerms.map((t) => `<span class="pill hit">${t}</span>`).join('') || '<span class="muted-sm">Pouca repetição detectada.</span>'}
+        ${audit.cvTerms.map((t) => `<span class="pill hit">${t}</span>`).join('') || '<span class="muted-sm">Pouca repetição detetada.</span>'}
       `;
     }
   }
@@ -156,12 +138,7 @@ function runAnalysis(fromUpload = false) {
 }
 
 function applyToBuilder(data) {
-  Object.entries(builderFields).forEach(([key, [inp, out, fallback]]) => {
-    const val = String(data?.[key] ?? '').trim();
-    if (inp) inp.value = val;
-    if (out) out.textContent = val || fallback;
-  });
-  checkPlaceholders();
+  renderCvPreview(builderFields, data);
 }
 
 document.querySelectorAll('.tab-btn').forEach((btn) =>
@@ -177,7 +154,7 @@ el.fileInput?.addEventListener('change', async (e) => {
     setStatus(el.fileStatus, `Pronto! Extraímos ${result.pages} página(s) de "${file.name}".`, 'ok');
     if (el.autoAnalyze?.checked) runAnalysis(true);
   } catch (err) {
-    setStatus(el.fileStatus, err?.message || 'Erro ao ler o arquivo.', 'err');
+    setStatus(el.fileStatus, err?.message || 'Erro ao ler o ficheiro.', 'err');
   }
 });
 
@@ -198,43 +175,27 @@ el.copyPromptBtn?.addEventListener('click', async () => {
     domFallback: readDomFallback()
   });
   await navigator.clipboard.writeText(prompt);
-  setStatus(el.promptStatus, 'Prompt anti-alucinação copiado! Cole na IA e traga a resposta para o campo 2.', 'ok');
+  setStatus(el.promptStatus, 'Prompt copiado! Cole na IA para ela gerar o PDF otimizado para ATS.', 'ok');
 });
 
 el.applyOnlyBtn?.addEventListener('click', () => {
   const raw = (el.aiResponseInput?.value ?? '').trim();
   if (!raw) return setStatus(el.importStatus, 'Cole a resposta da IA primeiro.', 'err');
   applyToBuilder(parseAiResponse(raw));
-  setStatus(el.importStatus, 'Aplicado no Construtor! Confira na aba 3.', 'ok');
+  setStatus(el.importStatus, 'Carregado na conferência! Veja na aba 03.', 'ok');
   showTab('construtor');
-});
-
-el.importAndPdfBtn?.addEventListener('click', async () => {
-  const raw = (el.aiResponseInput?.value ?? '').trim();
-  if (!raw) return setStatus(el.importStatus, 'Cole a resposta da IA primeiro.', 'err');
-  applyToBuilder(parseAiResponse(raw));
-  showTab('construtor');
-  setStatus(el.importStatus, 'Gerando PDF...', 'ok');
-  await downloadPreviewAsPdf(el.cvPreview, builderFields.nome[0]?.value ?? '');
-});
-
-el.downloadPdfBtn?.addEventListener('click', () => {
-  checkPlaceholders();
-  downloadPreviewAsPdf(el.cvPreview, builderFields.nome[0]?.value ?? '');
 });
 
 el.printPdfBtn?.addEventListener('click', () => {
-  checkPlaceholders();
   window.print();
 });
 
 Object.values(builderFields).forEach(([inp, out, fallback]) => {
   inp?.addEventListener('input', () => {
     if (out) out.textContent = inp.value || fallback;
-    checkPlaceholders();
   });
 });
 
 window.addEventListener('error', (ev) => {
-  setStatus(el.analyzeStatus, `Erro no navegador: ${ev.message || 'verifique o console.'}`, 'err');
+  setStatus(el.analyzeStatus, `Erro no navegador: ${ev.message || 'verifique a consola.'}`, 'err');
 });
