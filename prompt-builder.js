@@ -21,7 +21,7 @@ Direcione o título e o resumo para: ${role}.
 Termos recorrentes do próprio CV: ${(audit?.cvTerms || []).join(', ') || 'extrair do texto'}.
 NÃO invente requisitos de vaga inexistente.`;
 
-  return `Você é um auditor sênior de ATS e recrutamento. Reescreva o currículo abaixo em português claro e objetivo, SEM fazer perguntas, SEM pedir confirmação e SEM comentários extras.
+  return `Você é um auditor sênior de ATS e recrutamento. Reescreva o currículo abaixo em português claro, direto e escaneável, SEM comentários extras e SEM perguntas.
 
 Auditoria objetiva do CV atual:
 - Score de prontidão: ${score}/100 (${criteriaText})
@@ -30,11 +30,12 @@ ${issuesBlock}
 
 ${modeInstruction}
 
-Regras anti-alucinação (obrigatórias):
+Regras anti-alucinação e qualidade:
 1. NUNCA invente empresas, cargos, datas, certificações ou métricas.
-2. Onde faltarem números ou evidências verificáveis, escreva exatamente [PREENCHER DADO].
-3. Use estrutura simples (sem colunas, tabelas complexas ou gráficos).
-4. Responda APENAS com um JSON válido neste formato exato:
+2. Use [PREENCHER DADO] no máximo 2 a 4 vezes no total (apenas onde uma métrica faria diferença real); não repita em todo bullet.
+3. Em "experiencia", organize cada cargo assim: EMPRESA | Cidade/UF — Cargo (Período) seguido de 3 a 4 bullets curtos com "• ".
+4. Mantenha "habilidades" conciso (ferramentas e competências separadas por " • ").
+5. Responda APENAS com JSON válido neste formato exato:
 {"nome":"","cargo":"","contato":"","resumo":"","experiencia":"","formacao":"","habilidades":""}
 
 CURRÍCULO ORIGINAL:
