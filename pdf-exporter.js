@@ -13,7 +13,6 @@ function normalizeRawAiText(raw) {
   return decodeHtmlEntities(String(raw || ''))
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
-    // Remove barras invertidas soltas no fim de linha (ex.: `{\\n` ou `",\`)
     .replace(/\\+(?=\r?\n)/g, '')
     .replace(/\r\n/g, '\n')
     .trim();
@@ -25,6 +24,7 @@ function cleanFieldValue(val) {
     .replace(/\\t/g, ' ')
     .replace(/\\"/g, '"')
     .replace(/\\\//g, '/')
+    .replace(/\\([@._+-])/g, '$1')
     .replace(/\\([a-zA-Z0-9_-])/g, '$1')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -128,17 +128,49 @@ export async function downloadPreviewAsPdf(previewElement, candidateName = '') {
     .replace(/^-|-$/g, '') || 'curriculo-ats';
 
   if (typeof window.html2pdf === 'function') {
-    await window.html2pdf()
-      .set({
-        margin: [10, 10, 10, 10],
-        filename: `${safeName}.pdf`,
-        image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      })
-      .from(previewElement)
-      .save();
-    return;
+    const stage = document.createElement('div');
+    stage.style.position = 'fixed';
+    stage.style.left = '-10000px';
+    stage.style.top = '0';
+    stage.style.width = '794px';
+    stage.style.background = '#ffffff';
+
+    const clone = previewElement.cloneNode(true);
+    clone.style.width = '794px';
+    clone.style.maxWidth = '794px';
+    clone.style.margin = '0';
+    clone.style.padding = '24px 28px';
+    clone.style.border = 'none';
+    clone.style.borderRadius = '0';
+    clone.style.boxShadow = 'none';
+    clone.style.background = '#ffffff';
+
+    stage.appendChild(clone);
+    document.body.appendChild(stage);
+
+    try {
+      await window.html2pdf()
+        .set({
+          margin: [10, 10, 10, 10],
+          filename: `${safeName}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 794
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'] }
+        })
+        .from(clone)
+        .save();
+      return;
+    } finally {
+      stage.remove();
+    }
   }
 
   window.print();
