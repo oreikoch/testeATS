@@ -27,7 +27,7 @@ function hasTerm(normText, term) {
   return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(normText);
 }
 
-// Extrai termos compostos (2-3 palavras) e palavras-chave reais da vaga
+// Extrai termos compostos (2 palavras) e palavras-chave reais da vaga
 export function extractJobTerms(jobText) {
   const norm = normalizeText(jobText);
   const rawTokens = (norm.match(/[a-z0-9+#./]{2,}/g) || [])
@@ -45,7 +45,9 @@ export function extractJobTerms(jobText) {
   }
 
   const phrases = [...phraseCounts.entries()]
-    .filter(([, count]) => count >= 2 || /gestao|analise|midia|produto|dados|vendas|suporte|projeto|design|cliente/.test(_[0]))
+    .filter(([term, count]) =>
+      count >= 2 || /gestao|analise|midia|produto|dados|vendas|suporte|projeto|design|cliente/.test(term)
+    )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
     .map(([term]) => term);
@@ -88,17 +90,17 @@ export function analyzeCvFiel({ cv, job = '', targetRole = '' }) {
   const hasJob = normJob.length >= 25;
   const issues = [];
 
-  // 1. Contato & Legibilidade (0-25)
+  // 1. Contacto & Legibilidade (0-25)
   const hasEmail = /[\w.-]+@[\w.-]+\.\w+/.test(cv);
   const hasPhone = /\b\d{4,5}[-\s]?\d{4}\b/.test(cv);
   const hasLink = /(linkedin\.com|github\.com|behance\.net|dribbble\.com|portfolio|linktr\.ee)/i.test(cv);
   const contatoPts = (hasEmail ? 11 : 0) + (hasPhone ? 8 : 0) + (hasLink ? 6 : 0);
 
   if (!hasEmail) issues.push({ lvl: 'bad', msg: 'Adicione um e-mail profissional visível no topo.' });
-  if (!hasPhone) issues.push({ lvl: 'warn', msg: 'Inclua telefone ou WhatsApp para contato rápido.' });
+  if (!hasPhone) issues.push({ lvl: 'warn', msg: 'Inclua telefone ou WhatsApp para contacto rápido.' });
   if (!hasLink) issues.push({ lvl: 'ok', msg: 'Opcional: inclua LinkedIn ou portfólio verificável.' });
 
-  // 2. Arquitetura de Seções (0-25)
+  // 2. Arquitetura de Secções (0-25)
   const hasSummary = hasTerm(normCv, 'resumo') || hasTerm(normCv, 'objetivo') || hasTerm(normCv, 'perfil') || hasTerm(normCv, 'sobre mim');
   const hasExp = hasTerm(normCv, 'experiencia') || hasTerm(normCv, 'historico profissional') || hasTerm(normCv, 'atuacao');
   const hasEdu = hasTerm(normCv, 'formacao') || hasTerm(normCv, 'educacao') || hasTerm(normCv, 'graduacao');
@@ -106,9 +108,9 @@ export function analyzeCvFiel({ cv, job = '', targetRole = '' }) {
   const secaoPts = (hasSummary ? 6 : 0) + (hasExp ? 9 : 0) + (hasEdu ? 5 : 0) + (hasSkills ? 5 : 0);
 
   if (!hasSummary) issues.push({ lvl: 'warn', msg: 'Adicione um resumo curto de 2–3 linhas no topo.' });
-  if (!hasExp) issues.push({ lvl: 'bad', msg: 'Destaque uma seção clara de Experiência Profissional.' });
-  if (!hasEdu) issues.push({ lvl: 'warn', msg: 'Inclua a seção de Formação Acadêmica.' });
-  if (!hasSkills) issues.push({ lvl: 'warn', msg: 'Liste ferramentas e competências em seção própria.' });
+  if (!hasExp) issues.push({ lvl: 'bad', msg: 'Destaque uma secção clara de Experiência Profissional.' });
+  if (!hasEdu) issues.push({ lvl: 'warn', msg: 'Inclua a secção de Formação Académica.' });
+  if (!hasSkills) issues.push({ lvl: 'warn', msg: 'Liste ferramentas e competências em secção própria.' });
 
   // 3. Evidência & Impacto (0-30)
   const metrics = cv.match(/\b\d+([.,]\d+)?%|\bR\$\s?\d+([.,]\d+)?|\b\d+\s?(anos|meses|clientes|projetos|leads|vendas|x)\b/gi) || [];
@@ -139,7 +141,6 @@ export function analyzeCvFiel({ cv, job = '', targetRole = '' }) {
     if (missingKw.length > 0) {
       issues.push({ lvl: 'warn', msg: `Faltam ${missingKw.length} termo(s) da vaga no currículo.` });
     }
-    // Combina prontidão estrutural (65%) + match real da vaga (35%)
     total = Math.round(total * 0.65 + matchPercent * 0.35);
   } else {
     issues.push({ lvl: 'ok', msg: 'Modo Auditoria Geral (sem vaga): nota mede prontidão ATS, sem chute de match.' });
@@ -157,7 +158,7 @@ export function analyzeCvFiel({ cv, job = '', targetRole = '' }) {
     wordCount,
     matchPercent,
     criteria: [
-      ['Contato & Links', contatoPts, 25],
+      ['Contacto & Links', contatoPts, 25],
       ['Arquitetura', secaoPts, 25],
       ['Evidência & Impacto', Math.round(impactoPts), 30],
       ['Clareza & Extensão', clarezaPts, 20]
@@ -168,3 +169,5 @@ export function analyzeCvFiel({ cv, job = '', targetRole = '' }) {
     issues
   };
 }
+
+export { analyzeCvFiel as analyzeCvModular };
